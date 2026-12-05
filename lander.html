@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#12262C">
+<title>Aanvraag</title><!-- neutraal: JS zet hier de branche of het bedrijf
+     neer. Een vaste titel leest een voorvertoning van elke branche mee. -->
+
+<!-- KOPVARIANTEN - zet KOP="A"|"B"|"C" in de CONFIG onderaan. Een variant per
+     regio per week, en nooit twee dingen tegelijk wisselen.
+       A  probleem, breedst bereik   B  proces   C  laagste drempel
+
+     VERBODEN IN ELKE TEKST HIER: prijzen, garanties, termijnen, superlatieven,
+     en ELKE UITKOMST. De bot stelt vier vragen en vertelt niets terug, dus
+     beloven wij een ding: EEN BERICHT. De lijst VERBODEN onderaan het script
+     controleert dat en klaagt in de console en op ?check=1.
+
+     VORMGEVING - ontwerpsysteem Petrol & Signaal, zie (C) ONTWERPSYSTEEM.md. -->
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+:root{
+  /* ====== KLEUR - een anker, een handeling ====== */
+  --ink:            #12262C;   /* alle tekst + alle koppen + het donkere volvlak. 15,7:1 op wit */
+  --ink-2:          #4C6670;   /* tweede tekstniveau: bronregel, bijregel. 6,1:1 op wit */
+  --op-donker:      #FFFFFF;   /* tekst op --ink */
+  --op-donker-2:    #A8BCC2;   /* tweede niveau op --ink. 7,9:1 */
+
+  --papier:         #FFFFFF;   /* de pagina */
+  --veld:           #F4F2EF;   /* warm vlak, volle breedte, wisselt af met wit */
+  --veld-diep:      #12262C;   /* donker vlak, volle breedte: hero en slot */
+
+  --lijn:           #DDD8D2;   /* de enige sierrand, 1px */
+  --lijn-veld:      #8C857A;   /* rand van een invulveld, 3,65:1 */
+  --lijn-nadruk:    #12262C;   /* 2px, alleen om het ene ding te markeren dat telt */
+  --lijn-breuk:     #A69E93;   /* 3px dashed, uitsluitend de breuk in de stappenlijn */
+
+  /* zie de toelichting in site.html: zelfde tint, donkerder, zodat de witte
+     knoptekst die Go wil 4,76:1 haalt in plaats van 3,19:1. */
+  --actie:          #008540;   /* DE handeling. de knop. verder nergens. */
+  --actie-in:       #00994A;   /* dezelfde knop, ingedrukt — iets lichter */
+  --op-actie:       #FFFFFF;   /* knoptekst. wit, 4,76:1 op #008540. */
+  --fout:           #B3261E;   /* een echte fout. 6,5:1. er is geen amber. */
+
+  /* materiaal van het gesprek - citaat, geen merkkleur */
+  --bubbel-klant:   #FFFFFF;
+  --bubbel-ons:     #EDEAE5;
+  --bubbel-lijn:    #DDD8D2;
+
+  /* ====== LETTER - systeemsnit, nul externe requests ====== */
+  --kop:    ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tekst:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cijfer: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ====== SCHAAL - vijf treden, niets onder 18px ====== */
+  --t1: 40px;  --t1-lh: 1.1;   --t1-ls: -0.02em;   --t1-w: 700;
+  --t2: 30px;  --t2-lh: 1.15;  --t2-ls: -0.015em;  --t2-w: 700;
+  --t3: 24px;  --t3-lh: 1.25;  --t3-ls: -0.01em;   --t3-w: 600;
+  --t4: 20px;  --t4-lh: 1.35;  --t4-ls: -0.005em;  --t4-w: 600;
+  --t5: 18px;  --t5-lh: 1.6;   --t5-ls: 0;         --t5-w: 400;
+  --t5-sterk-w: 500;           /* alleen de hero-paragraaf op het donkere vlak */
+
+  /* ====== VORM ====== */
+  --r:              4px;       /* knop, veld, chip, kopblok */
+  --r-kaart:        8px;       /* de twee plekken met echte kaarten */
+  --rand:           1px solid var(--lijn);
+  --rand-veld:      1px solid var(--lijn-veld);
+  --ring:           inset 0 0 0 1px var(--lijn);
+  --ring-nadruk:    inset 0 0 0 2px var(--ink);
+  --focus:          0 0 0 3px var(--papier), 0 0 0 6px var(--ink);
+  --schaduw-product: 0 2px 4px rgba(18,38,44,.10), 0 8px 16px rgba(18,38,44,.08), 0 24px 48px rgba(18,38,44,.07);
+  --overgang:       120ms ease;
+
+  /* ====== MAAT EN RITME - alles een veelvoud van 8 ====== */
+  --kolom:          1140px;
+  --kolom-pad:      24px;
+  --tekstkolom:     62ch;
+  --kopkolom:       24ch;
+  --sectie-boven:   96px;
+  --sectie-onder:   72px;
+  --na-kop:         16px;
+  --tussen-alinea:  24px;
+  --voor-kop:       48px;
+  --knop-pad:       14px 24px;
+}
+
+@media (max-width: 720px){
+  :root{
+    --t1: 34px;
+    --t2: 26px;
+    --t3: 22px;
+    --sectie-boven: 64px;
+    --sectie-onder: 48px;
+    --voor-kop: 40px;
+    --kolom-pad: 20px;
+  }
+}
+
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--tekst);font-size:var(--t5);line-height:var(--t5-lh);font-weight:var(--t5-w);color:var(--ink);background:var(--papier);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--kop);text-wrap:balance;max-width:var(--kopkolom)}
+h1{font-size:var(--t1);line-height:var(--t1-lh);letter-spacing:var(--t1-ls);font-weight:var(--t1-w)}
+h2{font-size:var(--t2);line-height:var(--t2-lh);letter-spacing:var(--t2-ls);font-weight:var(--t2-w)}
+p{max-width:var(--tekstkolom)}
+b,strong{font-weight:600}
+a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+code,.num{font-family:var(--cijfer)}
+.num{white-space:nowrap}
+/* ============================================================================
+   OPBOUW — MOBIEL EERST, DE VOUW IS 390x844.
+
+   Wat hier stond was een donker heroveld van ~400px met een alinea erin,
+   daaronder 64px lucht, en PAS DAARNA het formulier. Op een telefoon zag de
+   bezoeker dus: een kop, een belofte over vier vragen, en witruimte. Het
+   formulier begon rond 1080px. Dat is geen pagina die een lead wil vangen,
+   dat is een folder.
+
+   Nu: alles wat de bezoeker nodig heeft om te beslissen staat boven 844px —
+   wie het bedrijf is, waarom je hem kunt vertrouwen, en het formulier zelf.
+   De foto, de uitleg en de kleine letters komen ERONDER, want die leest hij
+   pas als hij twijfelt.
+
+   De maten hieronder zijn met opzet NIET de --sectie-* tokens: die zijn voor
+   een verkooppagina waar lucht rust geeft. Hier kost elke 8px conversie.
+   ========================================================================== */
+.wrap{max-width:var(--tekstkolom);margin:0 auto;padding:0 var(--kolom-pad)}
+.num{white-space:nowrap}
+
+.alarm{display:none;border-bottom:var(--rand);padding:var(--tussen-alinea) 0}
+.alarm.on{display:block}
+.alarm .wrap{border-left:2px solid var(--fout)}
+.alarm ul{margin:var(--na-kop) 0 0 24px}
+.alarm li{margin-top:8px}
+
+/* ---- 1. de balk: zijn naam of zijn logo, en zijn nummer ---- */
+.top{position:sticky;top:0;z-index:5;background:var(--papier);color:var(--ink);
+     border-bottom:var(--rand);padding:10px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.merkje{display:flex;align-items:center;gap:10px;min-width:0}
+.merkje img{display:block;height:32px;width:auto;max-width:168px;object-fit:contain}
+.bedrijf{font-family:var(--kop);font-size:var(--t4);line-height:1.2;font-weight:var(--t4-w);
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.merkje img:not([hidden]) + .bedrijf{display:none}  /* logo OF naam, nooit allebei */
+.tel{display:none;white-space:nowrap;font-size:16px;color:var(--ink);
+     border:var(--rand-veld);border-radius:var(--r);padding:8px 12px;text-decoration:none}
+.tel.on{display:block}
+.top a:focus-visible{outline:0;box-shadow:var(--focus)}
+
+/* ---- 2. de vouw: kop, bewijs, formulier. geen donker vlak meer ---- */
+.fold{padding:20px 0 0}
+.fold h1{font-size:30px;line-height:1.15;letter-spacing:-0.015em;max-width:none}
+.sinds{color:var(--ink-2);margin-top:8px;font-size:16px;line-height:1.4}
+
+/* de vertrouwensrij. ELK ONDERDEEL KLAPT WEG ALS HET ER NIET IS.
+   Geen sterren zonder score, geen "sinds" zonder jaartal. Wat een vakman
+   niet heeft, verzinnen wij niet — dan staat er gewoon minder. */
+.trust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px;
+       font-size:15px;line-height:1.3;color:var(--ink-2)}
+.trust:empty{display:none}
+.trust .tr{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.trust b{color:var(--ink);font-weight:600}
+.sterren{color:#E7A33E;letter-spacing:1px;font-size:14px}
+.gmerk{font-weight:600;color:var(--ink-2)}
+.trust a{color:inherit;text-underline-offset:3px}
+
+/* ---- 3. de kaart met het formulier, direct onder de vouwkop ---- */
+#card{margin-top:18px;background:var(--veld);border-radius:var(--r-kaart);
+      padding:18px 16px 20px;box-shadow:var(--ring)}
+#card h2{font-size:21px;line-height:1.25;letter-spacing:-0.01em;max-width:none}
+.sub{color:var(--ink-2);margin-top:6px;font-size:16px;line-height:1.45}
+
+.field{margin-bottom:12px}
+.field:last-of-type{margin-bottom:0}
+label{display:block;font-size:15px;font-weight:500;margin-bottom:5px}
+input[type=text],input[type=tel]{width:100%;font:400 17px/1.3 var(--tekst);
+  padding:12px;border:var(--rand-veld);border-radius:var(--r);background:var(--papier);color:var(--ink)}
+input[type=text]:focus-visible,input[type=tel]:focus-visible{outline:0;box-shadow:var(--focus)}
+/* 16px is de ondergrens: onder 16 zoomt iOS het veld in bij focus, en dan
+   springt de hele vouw uit beeld. Monospace op 17px liet het voorbeeldnummer
+   aflopen, vandaar 16px met iets strakkere spatiëring. */
+#postcode,#tel{font-family:var(--cijfer);font-size:16px;letter-spacing:-0.02em}
+.row{display:flex;gap:12px}
+.row .field{flex:1 1 0;min-width:0}
+.err{display:none;color:var(--fout);margin-top:5px;font-size:15px;line-height:1.35}
+.err.on{display:block}
+
+.check{display:flex;gap:10px;cursor:pointer;margin-top:14px;font-size:15px;line-height:1.4}
+.check input{flex:0 0 auto;width:22px;height:22px;margin-top:1px;accent-color:var(--ink)}
+.check.bad input{outline:2px solid var(--fout);outline-offset:3px}
+.check b{font-weight:600}
+
+button,.wa{font:600 17px/1.2 var(--kop);border:0;border-radius:var(--r);
+  padding:15px 20px;cursor:pointer;background:var(--actie);color:var(--op-actie);
+  width:100%;display:block;text-align:center;text-decoration:none;transition:background var(--overgang)}
+button:hover{background:var(--actie-in)}
+button:focus-visible{outline:0;box-shadow:var(--focus)}
+button.alt{background:transparent;color:var(--ink);box-shadow:var(--ring-nadruk)}
+#btn{margin-top:16px}
+.under{color:var(--ink-2);margin-top:10px;font-size:15px;line-height:1.4;text-align:center}
+.under:empty{display:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+#bev{display:none;margin-top:14px;padding:14px;border-radius:var(--r-kaart);
+     background:var(--papier);box-shadow:var(--ring-nadruk);font-size:16px;line-height:1.4}
+#bev .num{display:block;font-family:var(--cijfer);font-size:21px;font-weight:600;margin:8px 0}
+#bev button{margin-top:12px}
+#bev button.alt{margin-top:8px}
+
+.melding{border-left:2px solid var(--fout);padding-left:var(--na-kop);margin:16px 0}
+.melding:empty{display:none}
+.nojs{display:none}
+
+/* ---- 4. onder de vouw: foto, bewijs, kleine letters ---- */
+.beeld{margin:28px 0 0}
+.beeld img:not([hidden]){display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#h-mono{display:none}
+.beeld figcaption{font-size:14px;color:var(--ink-2);padding:8px var(--kolom-pad) 0}
+.beeld figcaption:empty{display:none}
+
+.vlak{background:var(--veld);padding:28px 0}
+.vlak:has(#pts:empty){display:none}
+.pts p{margin-top:14px;font-size:16px;line-height:1.5}
+.pts p:first-child{margin-top:0}
+
+/* citaten uit echte reviews. Leeg = de hele sectie weg. */
+.quotes{padding:28px 0 0}
+.quotes:has(#qs:empty){display:none}
+.quotes h2{font-size:21px;max-width:none;margin-bottom:14px}
+.q{border-left:2px solid var(--lijn);padding-left:14px;margin-top:16px;font-size:16px;line-height:1.5}
+.q:first-child{margin-top:0}
+.q .wie{display:block;color:var(--ink-2);font-size:14px;margin-top:6px}
+
+#thanks{display:none}
+#thx{margin-top:var(--na-kop)}
+.wa{display:none;margin-top:20px;background:#25D366;color:#0A2E18}
+.wa.on{display:block}
+#t-retry{display:none;margin-top:12px}
+#t-retry.on{display:block}
+.note,.ai{display:none}
+.note.on,.ai.on{display:block}
+#t-note{color:var(--ink-2);margin-top:20px;padding-top:14px;border-top:var(--rand);font-size:15px}
+#t-ai{color:var(--ink-2);margin-top:12px;font-size:15px}
+
+footer{padding:28px 0 40px;color:var(--ink-2);font-size:15px;line-height:1.5}
+.pv{margin-top:14px}
+.pv summary{display:inline-block;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:4px}
+.pv summary::-webkit-details-marker{display:none}
+.pv .doos{margin-top:14px;padding-top:14px;border-top:var(--rand)}
+.pv p{margin-top:var(--na-kop)}
+.pv p:first-child{margin-top:0}
+.pv b{color:var(--ink)}
+
+/* ---- groter scherm: dezelfde volgorde, twee kolommen ---- */
+@media (min-width:860px){
+  .wrap{max-width:1000px}
+  .fold .wrap{display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:start;
+              padding-top:32px;padding-bottom:40px}
+  .fold h1{font-size:44px}
+  .sinds{font-size:18px}
+  #card{margin-top:0;padding:24px}
+  .beeld{margin-top:0}
+  .quotes .wrap,.vlak .wrap,footer .wrap{max-width:var(--tekstkolom)}
+}
+</style>
+</head>
+<body>
+
+<div class="alarm" id="cfg"><div class="wrap" id="cfg-tx"></div></div>
+
+<header class="top"><div class="wrap">
+  <span class="merkje">
+    <!-- zijn eigen logo als hij er een heeft, anders zijn naam. Nooit ons merk:
+         deze pagina hoort van HEM te zijn, niet van JouwLeads. -->
+    <img id="t-logo" alt="" height="32" decoding="async" hidden>
+    <span class="bedrijf" id="t-bedrijf"></span>
+  </span>
+  <!-- ⚠️ HIER STOND "Bel <nummer>" BOVEN HET FORMULIER. Weggehaald op
+       30 november. Go: "de klant kan hun niet direct bellen vanaf die pagina,
+       dan verpesten we onze attributie."
+       Dat is niet alleen een meetprobleem. Belt iemand rechtstreeks, dan:
+         · weten wij niet dat de advertentie werkte, dus optimaliseren we op
+           een onvolledig beeld en kost elke lead meer dan nodig;
+         · is er geen toestemming vastgelegd, geen gesprek, geen transcript;
+         · krijgt de vakman een onvoorbereid telefoontje in plaats van een
+           gekwalificeerde aanvraag — precies wat hij NIET koopt.
+       Zijn bedrijfsnaam staat er wel, dus wie per se wil bellen kan dat
+       opzoeken. Dat is een bewuste drempel, geen afgeslotenheid.
+       ⚠️ Het nummer op het BEDANKSCHERM blijft wel staan: daar is de aanvraag
+       al binnen en is het juist service. Zie belZin(). -->
+</div></header>
+
+<main class="fold"><div class="wrap">
+  <div id="h-ov">
+    <h1 id="h-titel"></h1>
+    <p class="sinds" id="h-sinds"></p>
+
+    <!-- DE VERTROUWENSRIJ. Wordt volledig door JS gevuld uit de klantgegevens.
+         Heeft een vakman geen reviews, geen oprichtingsjaar of geen werkgebied,
+         dan komt dat onderdeel er niet, en bij niets blijft de rij leeg en
+         verdwijnt hij (.trust:empty). Er staat hier nooit een score die wij
+         hebben bedacht — dat is de hardste regel die er op deze pagina geldt. -->
+    <div class="trust" id="trust"></div>
+  </div>
+
+  <div id="card">
+    <!-- ❌ HIER STOND: "Drie velden en een vinkje." met daaronder "Geen
+         wachtrij, geen callcenter." Dat verkoopt ONS formulier en verdedigt
+         ons tegen een bezwaar dat de bezoeker nog niet had. Hij kwam hier
+         omdat zijn dak lekt. De kop gaat nu over hem en over de vakman. -->
+    <h2 id="c-kop">Vraag een terugbelafspraak aan</h2>
+    <p class="sub" id="c-sub"></p>
+
+    <p class="melding" id="hero-tx"></p>
+
+    <!-- action blijft leeg: JS vult hem met WEBHOOK. novalidate zet JS, zodat
+         de browser zelf valideert als het script stukloopt. -->
+    <form id="f" method="post" action="">
+      <div class="field">
+        <label for="naam">Je naam</label>
+        <input type="text" id="naam" name="naam" autocomplete="name" enterkeyhint="next" placeholder="Voor- en achternaam" minlength="2" maxlength="70" aria-describedby="e-naam" required>
+        <div class="err" id="e-naam" role="alert">Vul je naam in.</div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="postcode">Postcode</label>
+          <input type="text" id="postcode" name="postcode" autocapitalize="characters" spellcheck="false" autocomplete="postal-code" enterkeyhint="next" placeholder="1234 AB" maxlength="7" pattern="\s*[1-9][0-9]{3}\s*[A-Za-z]{2}\s*" title="Bijvoorbeeld 1234 AB" aria-describedby="e-postcode" required>
+          <div class="err" id="e-postcode" role="alert">Bijvoorbeeld 1234 AB.</div>
+        </div>
+        <div class="field">
+          <label for="tel">Mobiel nummer</label>
+          <input type="tel" id="tel" name="telefoon" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="06 1234 5678" pattern="\s*(\+?31|0)?[\s-]?6([\s-]?[0-9]){8}\s*" title="Een 06-nummer, bijvoorbeeld 06 12 34 56 78" aria-describedby="e-tel" required>
+          <div class="err" id="e-tel" role="alert">Vul een mobiel nummer in waar WhatsApp op werkt.</div>
+        </div>
+      </div>
+
+      <!-- AI-MELDING, ÉÉN KEER. Stond op drie plekken: hier, op het
+           bedanktscherm en in de voet, elke keer met "een computer, geen mens".
+           Dat is de formulering waar mensen van wegklikken en het is drie keer
+           dezelfde waarschuwing. De wettelijke plicht (AI-verordening art. 50
+           lid 1) geldt voor het SYSTEEM dat met de persoon praat: dat is de
+           WhatsApp-bot, en daar staat het in de eerste regel van het eerste
+           bericht. Hier staat het één keer, rustig, op het moment dat hij
+           toestemming geeft. Dat is waar het hoort. -->
+      <label class="check" id="chk" for="optin">
+        <input type="checkbox" id="optin" name="optin" value="ja" required>
+        <span id="optin-tekst"><b>Ja, app mij over deze aanvraag.</b><br>Je krijgt eerst een paar korte vragen van de digitale assistent.</span>
+      </label>
+      <div class="err" id="e-optin" role="alert">Zonder dit vinkje mogen we je geen bericht sturen.</div>
+
+      <input type="text" id="bedrijfsnaam" name="bedrijfsnaam" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <!-- deze velden gaan ook mee als de browser zelf post -->
+      <input type="hidden" id="h-lead" name="lead_id" value="">
+      <input type="hidden" id="h-tijd" name="optin_tijdstip" value="">
+      <input type="hidden" id="h-e164" name="telefoon_e164" value="">
+      <input type="hidden" id="reis" name="reis" value='{"js":false}'>
+      <input type="hidden" id="h-slug" name="klant_slug" value="">
+      <input type="hidden" id="h-modus" name="modus" value="meten">
+      <input type="hidden" id="h-bedrijf" name="klant_bedrijf" value="">
+      <input type="hidden" id="h-kop" name="kop" value="">
+      <input type="hidden" id="h-branche" name="branche" value="">
+      <input type="hidden" id="h-variant" name="variant" value="">
+
+      <!-- ❌ HIER STOND: "Stuur mij de vier vragen". Dat verkoopt het
+           instrument. Niemand wil vier vragen; hij wil dat iemand naar zijn
+           dak kijkt. JS zet hier de brancheteksten overheen. -->
+      <button type="submit" id="btn">Ja, neem contact met me op</button>
+
+      <div id="bev">We sturen het bericht naar:<span class="num" id="bev-num"></span>Een cijfer fout en iemand anders krijgt je bericht.
+        <button type="submit" id="bev-ja">Ja, dit is mijn nummer</button>
+        <button type="button" class="alt" id="bev-nee">Nummer aanpassen</button>
+      </div>
+
+      <p class="under" id="u-tekst"></p>
+    </form>
+
+    <div id="thanks" role="status" aria-live="polite">
+      <h2 id="t-kop">Bedankt, het staat binnen</h2>
+      <p id="thx"></p>
+      <a class="wa" id="wa" href="#" rel="noopener">Open WhatsApp</a>
+      <button type="button" class="alt" id="t-retry">Nu opnieuw proberen</button>
+      <p class="note" id="t-note"></p>
+      <p class="ai" id="t-ai"></p>
+    </div>
+  </div>
+
+  <!-- Zonder JavaScript: geen ?k=, dus geen bedrijfsnaam en geen routering.
+       Dan liever niets vragen dan een half white-label tonen. -->
+  <noscript>
+    <style>.vlak,.quotes,#card,#h-ov,.beeld,#t-logo,#t-bedrijf,#t-tel,#pv{display:none!important}.nojs{display:block}</style>
+    <div class="nojs">
+      <h2>Zet JavaScript aan en herlaad de pagina.</h2>
+    </div>
+  </noscript>
+</div></main>
+
+<!-- de echte bedrijfsfoto. Staat ONDER de vouw: hij overtuigt iemand die
+     twijfelt, maar hij mag het formulier niet wegduwen, en op 3G mag hij niet
+     met het versturen van de aanvraag vechten. -->
+<figure class="beeld">
+  <div id="h-ph"></div>
+  <img id="h-foto" alt="" width="1200" height="675" decoding="async" loading="lazy" fetchpriority="low" hidden>
+  <div id="h-mono" aria-hidden="true"></div>
+  <figcaption id="h-bij"></figcaption>
+</figure>
+
+<section class="quotes"><div class="wrap">
+  <h2 id="q-kop" hidden></h2>
+  <div id="qs"></div>
+</div></section>
+
+<section class="vlak"><div class="wrap">
+  <div class="pts" id="pts"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p id="ft-kort"></p>
+  <details class="pv" id="pv">
+    <summary>Wat we met je gegevens doen</summary>
+    <div class="doos" id="pv-tx"></div>
+  </details>
+</div></footer>
+
+<!-- De brancheregistry. 6 branches, elk met eigen kop, subkop, punten,
+     openingstemplate en vier vragen. Zonder dit bestand valt de lander terug
+     op de teksten in KOPPEN hieronder, dus hij breekt niet als het ontbreekt. -->
+<script src="afspraken.js"></script>
+<script src="branches.js"></script>
+<script>
+/* ======================= CONFIG ======================= */
+/* WAAR DE AANVRAAG HEEN GAAT.
+   Vul API met je Supabase-project-URL. De aanvraag gaat dan rechtstreeks naar
+   de database via de functie aanvraag_binnen(), en n8n triggert daarna op de
+   insert. Daarmee is n8n geen enkel punt van falen meer voor de lead zelf:
+   ligt n8n eruit, dan kost dat het eerste bericht, nooit de aanvraag.
+
+   API leeg + WEBHOOK gevuld = de oude route via n8n, blijft werken.
+   Beide leeg = de lander bewaart alles in localStorage en verstuurt het bij
+   een volgend bezoek. Dan verliest hij niets, maar hij levert ook niets af.
+
+   Lokaal testen: zet API op http://localhost:4330 en draai de proefserver. */
+var API   = "https://isrjbjjfmsjjgdxpfdgw.supabase.co";
+var ANON  = "sb_publishable_ddR8cDeEq7cHxqlWZkz-cA_7niguuMX";
+/* ⚠️ PUBLIEKE sleutel, hoort in de broncode. De geheime (sb_secret_...) nooit:
+   die omzeilt RLS en geeft elke bezoeker alle klantgegevens. */
+var WEBHOOK="";   /* ⚠️ LEEG EN DAT HOORT ZO, sinds 30 november.
+   Hier stond PLAK_HIER_JE_N8N_WEBHOOK_URL. Nu API gevuld is, gaat de aanvraag
+   rechtstreeks naar de database en wordt dit adres nooit gebruikt — DOEL kiest
+   de database zodra API bestaat. Dat is ook de bedoeling: ligt n8n eruit, dan
+   kost dat het eerste WhatsApp-bericht, nooit de aanvraag zelf.
+   Vul dit alleen als je bewust terug wilt naar de n8n-route; haal dan ook API
+   weg, anders doet deze regel niets. */
+/* n8n webhook-node:
+   1. "Allowed Origins (CORS)" op je eigen domein zetten, anders faalt de
+      preflight van de fetch en komt er niets binnen.
+   2. Het vangnet stuurt een sendBeacon met Content-Type text/plain. Dat MOET
+      text/plain zijn (json dwingt een preflight die een beacon niet kan doen),
+      dus zet in je flow een eerste node die doet:
+         typeof $json.body === 'string' ? JSON.parse($json.body) : $json.body
+   3. DEDUPLICEER OP lead_id. Elke aanvraag heeft er een, en bij een hapering
+      kan dezelfde aanvraag twee of drie keer langskomen (fetch + beacon +
+      nazending). Zonder dedup betaalt de dakdekker twee keer voor één dak. */
+var WA_NUMMER="31600000000";       /* verzendnummer, zonder + en zonder 0 */
+var WA_WEERGAVENAAM="";            /* de naam die de consument in WhatsApp ZIET.
+   Leeg = we doen er geen uitspraak over. Vul dit zodra je weergavenaam bekend
+   is: dat is de enige eerlijke oplossing voor het feit dat boven het gesprek
+   niet de naam van de dakdekker staat. */
+var BRANCHE="dakwerk", ASSISTENT="Rosa";   /* standaard; ?b= overschrijft dit */
+var KOP="A";                       /* A | B | C — zie bovenaan */
+/* ⚠️ UIT afspraken.js, NIET MEER HARDCODED. Deze stond op 12 maanden terwijl
+   privacy.html en het dashboard 24 zeiden — drie plekken, twee antwoorden, en
+   de consument kreeg de kortste te lezen. Zie §17 en afspraken.js. */
+var BEWAREN = (typeof AFSPRAKEN !== "undefined" && AFSPRAKEN.bewaren)
+  ? AFSPRAKEN.bewaren() : "12 maanden";          /* bewaartermijn in de privacytekst */
+
+/* Wie is verwerkingsverantwoordelijke in de MEET-stand (geen ?k= in de URL)?
+   Dan zijn wij het zelf, en dan moet onze eigen identiteit hier staan.
+   Zonder naam en zonder contactroute is de pagina niet AVG-compleet en dat
+   is ook het klassieke afkeurpunt van Meta. De rode balk zegt het. */
+var PLATFORM={naam:"JouwLeads.nl", plaats:"Koog aan de Zaan", kvk:"91204879",
+              mail:"hallo@jouwleads.nl", privacy:"privacy.html"};
+/* ⚠️ Dit is wie WIJ zijn, en het verschijnt alleen in de MEET-stand: als er
+   geen ?k= in de url staat, is er geen vakman genoemd en zijn wij zelf de
+   verwerkingsverantwoordelijke. Dan moeten naam, plaats en KvK-nummer op de
+   pagina — art. 3:15d BW voor een online dienst, plus de contactroute die de
+   AVG eist. Het is bovendien een klassiek afkeurpunt bij Meta.
+   Staat er wél een ?k=, dan hoort de identiteit van de VAKMAN er te staan en
+   niet de onze; dat regelt het blok hierboven. */
+
+/* Er is GEEN mailto-noodoplossing meer. Die opende de mailapp van de consument
+   met ons eigen adres en de ruwe JSON erin (klant_slug, modus "namens",
+   kopvariant, gedragsprofiel). Dat verraadt in één blik het hele platform.
+   In plaats daarvan: opnieuw proberen, en bellen bij de dakdekker zelf. */
+
+/* ⚠️ DE TERUGVALKOPPEN. Deze staan hier voor het geval branches.js niet
+   laadt. Ze zeiden alledrie "binnen een minuut" en twee ervan verkochten het
+   formulier: "Drie velden", "vier korte vragen".
+
+   DE MINUUT IS ERUIT, en dat is geen cosmetiek. Die belofte hangt aan een
+   keten die vandaag niet draait: geen goedgekeurde WhatsApp-template, geen
+   n8n-koppeling, geen Meta-verificatie. Een belofte over een termijn die je
+   niet meet, is een belofte die je niet kunt houden — en op de dag dat de
+   koppeling een halve minuut traag is, staat hij nog steeds op de pagina.
+   Komt de keten er, en METEN we de werkelijke tijd, dan mag hij terug met
+   het getal dat gemeten is. Niet eerder. */
+var KOPPEN={
+A:{h1:"Dak lekt of moet vervangen?",h2:"Laat je nummer achter, dan weet hij waar het om gaat vóórdat hij belt."},
+B:{h1:"Iemand die naar je dak komt kijken.",h2:"Laat je nummer achter. Je krijgt een WhatsApp met een paar korte vragen."},
+C:{h1:"Even laten kijken naar je dak?",h2:"Vul je postcode en je nummer in, dan neemt hij contact met je op."}};
+
+/* Klanten. Sleutel = ?k=slug of {{adset.name}} uit Meta.
+   Vullen in het onboardinggesprek.
+   foto  leeg = dakvlak + monogram. ANDERS: zelf hosten, max 1200x675 en
+         max 300 kB. Een 3 MB WordPress-JPEG kost je leads op 3G, want hij
+         vecht met het versturen van de aanvraag. De pagina breekt hem na
+         FOTO_MAX_MS af en gebruikt dan gewoon het dakvlak.
+   kvk, mail: VERPLICHT. Zonder die twee kan de consument zijn AVG-rechten
+         niet uitoefenen en staat er een rode balk op zijn pagina. */
+/* ⚠️ DIT HEETTE KLANTEN EN HET WERD ÓÓK LIVE GEBRUIKT.
+   Gemeten op 1 december: lander.html?k=dirk gaf http 200 op jouwleads.nl, met
+   "Dakdekker Dirk" uit Haarlem en een Google-score van 4,8 uit 37
+   beoordelingen. Dat bedrijf bestaat niet en die score is door mij verzonnen
+   als ontwerpvulling. (Eerlijkheidshalve: de pagina staat op noindex,nofollow
+   en robots.txt verbiedt /lander.html, en er wijst geen advertentie naar. Het
+   was dus geen groot risico — wel een verzonnen bedrijf op een publiek adres.)
+
+   Nu heet het VOORBEELD en wordt het ALLEEN op localhost gebruikt. Zie
+   lokaalAlleen() hieronder. Op een echt domein bestaat deze dakdekker niet,
+   ook niet als je ?k=dirk intypt. De echte gegevens komen uit
+   lander_pagina(slug) — patch 13.
+
+   Het blijft staan omdat het de velddocumentatie IS: hieronder staat per veld
+   wat het betekent en wat er gebeurt als het leeg is. Dat is de reden dat ik
+   het niet heb weggegooid maar verplaatst. */
+/* ⚠️ Hier stond VOORBEELD: één verzonnen dakdekker, als ontwerpvulling en
+   als velddocumentatie. Het publiceren knipt hem eruit, want een verzonnen
+   bedrijf met een verzonnen beoordelingscijfer hoort niet in de broncode van
+   een live pagina te staan. Echte klantgegevens komen uit lander_pagina(). */
+var VOORBEELD={};
+
+/* Geen ?k= in de URL: meet-stand. Wij appen zelf. */
+/* "Dakwerk aanvragen" is de terugval als branches.js ontbreekt. */
+var METEN={bedrijf:"Dakwerk aanvragen",plaats:"",regio:"",sinds:"",telefoon:"",kvk:"",mail:"",privacy:"",foto:"",foto2x:"",kleur:"",titel:"",intro:"",
+punten:["<b>Vier korte vragen.</b> Via WhatsApp, je kunt gewoon terugtypen.",
+"<b>Drie velden, geen account.</b> Geen e-mailadres en geen wachtwoord."]};
+
+var TIMEOUT=7000;        /* zo lang wachten we op de webhook */
+var FOTO_MAX_MS=2500;    /* zo lang mag de teamfoto erover doen */
+var WACHT_MAX=2*60*60*1000;  /* een geparkeerde lead ouder dan 2 uur gaat NIET
+   meer weg. Dan is de toestemming niet fris meer en krijgt iemand een appje
+   over een dak dat hij al heeft laten maken. */
+var LADDER=[4000,12000,30000,60000,120000];  /* opnieuw proberen, zolang de
+   bedankpagina open staat. Wachten tot het volgende bezoek is geen plan:
+   in een advertentietrechter komt bijna niemand terug. */
+var QS='wachtrij_v2';
+/* ====================================================== */
+
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+var P=new URLSearchParams(location.search);
+var slug=(P.get('k')||P.get('adset')||"").toLowerCase().trim().replace(/[^a-z0-9_-]/g,'');
+
+/* ---- LOKAAL OF ECHT ----
+   ⚠️ Deze functie is de enige reden dat VOORBEELD mag blijven bestaan. Op een
+   echt domein geeft hij false en is er dus geen enkele weg naar een verzonnen
+   bedrijf. Op localhost geeft hij true, zodat het ontwerp te beoordelen is
+   zonder database. file:// hoort er ook bij: dan is er geen server. */
+function lokaalAlleen(){
+  try{
+    var h = location.hostname;
+    return h === "localhost" || h === "127.0.0.1" || h === "" || h === "[::1]"
+        || /^192\.168\./.test(h) || location.protocol === "file:";
+  }catch(e){ return false }
+}
+
+/* ---- DE KLANT OPHALEN ----
+   Één bron: lander_pagina(slug) in de database. Drie uitkomsten en geen vierde.
+   ⚠️ ER IS GEEN TERUGVAL OP EEN ANDERE VAKMAN. Belandt iemand die op de
+   advertentie van bedrijf A klikte op de pagina van bedrijf B, dan geeft hij
+   daar toestemming aan de verkeerde en weten we niet wie hem mag bellen. Dan
+   liever geen pagina. */
+function haalKlant(s){
+  if(!s) return Promise.resolve(null);                 /* geen ?k= = meet-stand */
+  if(lokaalAlleen() && VOORBEELD[s])
+    return Promise.resolve(Object.assign({gevonden:true, adverteert:true, slug:s,
+                                          _voorbeeld:true}, VOORBEELD[s]));
+  /* ⚠️ HIER STOND CFG.API. Dat is de naam uit site.html; de lander noemt ze
+     API en ANON, los. Ik had het overgeschreven zonder te kijken, en dan was
+     dit een TypeError op elke pagina met ?k= erin — dus elke advertentieklik.
+     Gevonden met één grep, niet met gokken. */
+  if(!API || !ANON)
+    return Promise.resolve({gevonden:false, reden:"geen_database"});
+  return fetch(API.replace(/\/+$/,"") + "/rest/v1/rpc/lander_pagina", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", apikey:ANON,
+              Authorization:"Bearer " + ANON },
+    body: JSON.stringify({ p_slug: s })
+  }).then(function(r){
+    if(!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }).catch(function(){
+    /* ⚠️ NIET STIL DOORGAAN. Een netwerkfout is geen "onbekende vakman": in het
+       ene geval hoort er een foutmelding, in het andere een nette uitleg. Door
+       ze te onderscheiden zie ik in de meting het verschil tussen een kapotte
+       database en een verkeerde advertentie-URL. */
+    return {gevonden:false, reden:"netwerk"};
+  });
+}
+
+/* ============================================================================
+   ⚠️ ALLES HIERONDER DRAAIT PAS ALS DE KLANT BINNEN IS.
+   Tot 1 december stonden de klantgegevens in dit bestand en kon de pagina
+   direct tekenen. Nu komen ze uit lander_pagina(slug) in de database, en dat
+   is een netwerkaanroep.
+
+   WAAROM HET HELE SCRIPT IN ÉÉN FUNCTIE ZIT en niet alleen het vulblok:
+   het vulblok declareert `var VER`, `var mono` en meer, die daarbuiten worden
+   gebruikt. Zou ik alleen dát wrappen, dan worden die functie-scoped en zijn
+   ze elders undefined — precies de fout die ik vandaag drie keer heb gemaakt
+   (PORTRET, kleur, pct). Door ALLES te wrappen blijft elke variabele binnen
+   hetzelfde bereik en verandert er niets aan de onderlinge zichtbaarheid.
+
+   Het kan omdat er geen enkele inline on*=-handler in de html staat en dit
+   script niets op window zet. Dat heb ik geteld voor ik het deed, niet erna.
+
+   DE PRIJS: met ?k= in de URL wacht de pagina op het antwoord. Dat is met
+   opzet. De alternatieven zijn allebei slechter: een naamloos formulier
+   tekenen dat daarna van naam verandert, of een verzonnen vakman invullen.
+   Zonder ?k= (onze eigen meetpagina) is er niets op te halen en tekent hij
+   direct.
+   ============================================================================ */
+function start(KD){
+  var ONVOLLEDIG = KD && KD.gevonden && KD.adverteert === false ? KD : null;
+  var NIETGEVONDEN = KD && KD.gevonden === false ? KD : null;
+
+/* ---- DE BRANCHE ----
+   ⚠️ DE BRANCHE HOORT BIJ DE KLANT, NIET BIJ DE URL. Een aangesloten bedrijf
+   HEEFT één branche: staat er een klant in de URL, dan bepaalt hij de branche.
+   ?b= geldt alleen in de neutrale stand. Anders krijg je met ?b=airco&k=dirk de
+   pagina van een dakdekker met de kop van een airco-installateur.
+   Onbekende waarde valt terug op de eerste branche in de registry: een witte
+   lander is advertentiegeld dat al betaald is. Ontbreekt branches.js, dan komen
+   de teksten uit KOPPEN hieronder en werkt de pagina nog steeds. */
+var BR = null;
+try {
+  /* ⚠️ DE BRANCHE KWAM UIT HET HARDCODED OBJECT en komt nu uit de URL, met de
+     opgehaalde klant als correctie zodra die binnen is (zie pasKlantToe()).
+     Daarom hoort de branche ook in de advertentie-URL: ?k=slug&b=branche.
+     Zonder dat staat er een halve seconde de verkeerde branchetekst, en dat
+     is precies de halve seconde waarin iemand wegklikt. */
+  var vanKlant = (KD && KD.gevonden && KD.adverteert && KD.branche) || "";
+  var gevraagd = (vanKlant || P.get('b') || P.get('branche') || BRANCHE)
+                   .toLowerCase().trim();
+  if (typeof window.branche === 'function') {
+    BR = window.branche(gevraagd);
+    BRANCHE   = (window.BRANCHES && window.BRANCHES[gevraagd]) ? gevraagd
+                : (window.BRANCHE_LIJST ? window.BRANCHE_LIJST[0] : BRANCHE);
+    ASSISTENT = BR.assistent || ASSISTENT;
+  }
+} catch(e){ BR = null }
+
+/* ⚠️ K IS NU LEEG BIJ HET TEKENEN. Hij wordt gevuld door pasKlantToe() zodra
+   lander_pagina() heeft geantwoord. Tot die tijd staat de pagina in de
+   meet-stand: geen bedrijfsnaam, geen claims, geen telefoonnummer. Dat is de
+   enige stand die ook waar is als het ophalen mislukt. */
+/* ⚠️ ÉÉN BRON: het antwoord van lander_pagina(). Geen terugval op een ander
+   bedrijf, niet bij een netwerkfout en niet bij een onbekende slug. */
+var K = (KD && KD.gevonden && KD.adverteert) ? KD : null;
+var isKlant = !!K, C = K || METEN, KP = KOPPEN[KOP]||KOPPEN.A;
+
+/* ---- PLAATSHOUDERS ----
+   branches.js bevat drie soorten haakjes en ze moeten verschillend behandeld:
+
+   {{1}}..{{6}}      Meta's eigen template-variabelen in het openingsbericht.
+                     NOOIT aanraken: die vult WhatsApp zelf.
+   {{bedrijf}} {{plaats}} {{regio}} {{voornaam}}
+                     klantgegevens. Deze vullen we, met een leesbare terugval
+                     als de klant het veld niet heeft ingevuld.
+   {{prijs_van}} {{prijs_hybride}} ...
+                     PRIJZEN VAN DE KLANT. Hier bestaat geen terugval: een
+                     lander die van Dakdekker Dirk heet mag niet de prijs van
+                     iemand anders noemen, en "vanaf €" met een gat erachter is
+                     erger dan geen prijs. Staat de prijs er niet, dan valt het
+                     hele punt weg. Dat is de enige eerlijke uitkomst. */
+function vulIn(t,C){
+  if(t==null) return t;
+  /* ⚠️ IN DE MEET-STAND IS C.bedrijf GEEN BEDRIJFSNAAM maar de branche plus
+     het woord "aanvragen" — bijvoorbeeld "Schilderwerk (schilder) aanvragen".
+     Die als voornaam invullen gaf: "dan weet Schilderwerk (schilder)
+     aanvragen om welke ruimtes het gaat". Zonder klant op de pagina is er
+     geen naam, en dan hoort er geen naam te staan. */
+  var voornaam = C.voornaam || (isKlant ? C.bedrijf : "de vakman") || "de vakman";
+  return String(t)
+    .replace(/\{\{bedrijf\}\}/g,  C.bedrijf || "ons")
+    .replace(/\{\{plaats\}\}/g,   C.plaats  || "jouw regio")
+    .replace(/\{\{regio\}\}/g,    C.regio   || C.plaats || "jouw regio")
+    .replace(/\{\{voornaam\}\}/g, voornaam)
+    /* ⚠️ CLAIMS OVER DE VAKMAN KOMEN VAN DE VAKMAN.
+       De branchepunten zeiden dingen als "Wij zijn CO-gecertificeerd",
+       "Eigen monteurs, geen onderaannemer" en "Nu nog binnen twee weken
+       geplaatst" — als STANDAARDTEKST voor iedereen in die branche. Dat zijn
+       feitelijke beweringen over een specifiek bedrijf, gezet op een pagina
+       die zijn naam draagt. Klopt het niet, dan is het zijn misleidende
+       advertentie geworden, gemaakt door ons.
+       Nu is elk zo'n punt {{eigen_...}}. Heeft hij het niet opgegeven, dan
+       blijft de haakjestekst staan, en gooit heelTekst() het punt weg. Niets
+       invullen betekent dus minder punten, nooit een onwaar punt. */
+    .replace(/\{\{eigen_([a-z_0-9]+)\}\}/g, function(m,k){
+      var v = C.eigen && C.eigen[k];
+      return (v===undefined||v===null||v==="") ? m : String(v);
+    })
+    .replace(/\{\{(prijs_[a-z_0-9]+)\}\}/g, function(m,k){
+       var v = C.prijzen && C.prijzen[k];
+       return (v===undefined||v===null||v==="") ? m : v;
+    });
+}
+/* Blijft er een haakje staan dat GEEN cijfer is, dan is het veld niet gevuld
+   en is de regel onbruikbaar. {{1}} en vrienden mogen wel blijven. */
+function heelTekst(t){ return !/\{\{(?!\d+\}\})[a-z_0-9]+\}\}/i.test(String(t||"")); }
+
+function vulLijst(arr,C){
+  return (arr||[]).map(function(t){return vulIn(t,C)}).filter(heelTekst);
+}
+
+/* De branche levert de teksten, de KLANT overschrijft ze. In die volgorde:
+   zijn woorden als hij ze heeft ingevuld, anders die van zijn branche. */
+if (BR && BR.lander) {
+  var k1 = vulIn(BR.lander.kop, C), k2 = vulIn(BR.lander.subkop, C);
+  KP = { h1: heelTekst(k1) ? k1 : KP.h1,
+         h2: heelTekst(k2) ? k2 : KP.h2 };
+  var bp = vulLijst(BR.lander.punten, C);
+  if (!isKlant) {
+    /* Geen bedrijf? Dan hoort de branche in de kop en in het tabblad, niet
+       "Dakwerk" boven een advertentie voor een warmtepomp. */
+    if (BR.naam)       METEN.bedrijf = BR.naam + " aanvragen";
+    if (heelTekst(k1)) METEN.titel = k1;
+    if (heelTekst(k2)) METEN.intro = k2;
+    if (bp.length)     METEN.punten = bp;
+    C = METEN;
+  } else {
+    C.punten = vulLijst(C.punten, C);
+    if (!C.punten.length && bp.length) C.punten = bp;
+    if (!C.intro && heelTekst(k2)) C.intro = k2;
+  }
+}
+/* ---- WAAR WE AFLEVEREN ----
+   API gevuld = rechtstreeks naar de database via de RPC, en dat is de goede
+   route. Anders de n8n-webhook. Localhost mag, voor de proefserver; een
+   https-pagina blokkeert een http-adres alsnog als mixed content. */
+var DOEL  = API ? (API.replace(/\/+$/,'') + '/rest/v1/rpc/aanvraag_binnen') : WEBHOOK;
+var VIA_DB= !!API;
+var live=/^https:\/\//i.test(DOEL) || /^http:\/\/(localhost|127\.0\.0\.1)/.test(DOEL);
+var waOk=/^[1-9][0-9]{8,14}$/.test(WA_NUMMER)&&!/^316000/.test(WA_NUMMER)&&!/^(\d)\1+$/.test(WA_NUMMER);
+var CHECK=P.get('check')==='1';
+var hard=[],zacht=[];
+
+/* dit als eerste, zodat het ook klopt als er verderop iets stuk is */
+var f=$('f');
+f.noValidate=true;            /* met JS valideren wij; zonder JS de browser */
+if(live)f.action=WEBHOOK;
+
+/* één id per aanvraag. Hiermee dedupliceert n8n fetch, beacon en nazending. */
+function nieuwId(){
+ try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+ try{var a=new Uint8Array(16);crypto.getRandomValues(a);
+  return Array.prototype.map.call(a,function(b){return(b+256).toString(16).slice(1)}).join('')}catch(e){}
+ return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+var LEAD_ID=nieuwId();
+$('h-lead').value=LEAD_ID; $('h-kop').value=KOP; $('h-branche').value=BRANCHE;
+
+/* ---- A/B-variant: stabiel per bezoeker, niet per paginaweergave ----
+   Eén bezoeker die terugkomt hoort dezelfde pagina te zien; anders meet je
+   de verwarring en niet de variant. ?ab=aan of ?ab=uit dwingt hem af, zodat
+   dit testbaar is zonder vijftig keer te herladen. */
+var AB=(function(){
+ var dwang=(P.get('ab')||'').toLowerCase();
+ if(dwang==='aan'||dwang==='uit')return {bevestig:dwang==='aan',bron:'url'};
+ var v=null;
+ try{v=localStorage.getItem('jl_ab_bev')}catch(e){}
+ if(v!=='1'&&v!=='0'){
+  v=(Math.random()<0.5)?'1':'0';
+  try{localStorage.setItem('jl_ab_bev',v)}catch(e){}
+ }
+ return {bevestig:v==='1',bron:'toegewezen'};
+})();
+$('h-variant').value='bev_'+(AB.bevestig?'aan':'uit');
+
+/* ---- wie is verantwoordelijk voor de gegevens ---- */
+var VER=isKlant
+ ?{naam:C.bedrijf||"",plaats:C.plaats||"",kvk:C.kvk||"",mail:C.mail||"",tel:C.telefoon||"",privacy:C.privacy||""}
+ :{naam:PLATFORM.naam||"",plaats:PLATFORM.plaats||"",kvk:PLATFORM.kvk||"",mail:PLATFORM.mail||"",tel:"",privacy:PLATFORM.privacy||""};
+
+/* ---- pagina vullen ---- */
+try{
+ /* zijn kleur vervangt het donkere vlak, niet de knop: geel is de handeling
+    en blijft overal hetzelfde. Alleen een donkere hex, de letters blijven wit. */
+ if(/^#[0-9a-f]{6}$/i.test(C.kleur||''))document.documentElement.style.setProperty('--veld-diep',C.kleur);
+ document.title=isKlant?C.bedrijf:(C.bedrijf||"Aanvraag");
+ $('t-bedrijf').textContent=C.bedrijf;
+ if(C.logo){var lg=$('t-logo');lg.src=C.logo;lg.alt=C.bedrijf;lg.hidden=false;
+  lg.onerror=function(){this.hidden=true}}   /* logo stuk = gewoon zijn naam */
+ $('h-titel').innerHTML=C.titel||KP.h1;
+ /* ❌ $('i-tekst') is weg: de losse introalinea boven het formulier is
+    geschrapt. Die duwde het formulier onder de vouw en herhaalde wat de
+    subkop van de kaart nu zegt. */
+ /* "Dakwerk in Haarlem, sinds 2008" — het eerste woord komt uit de branche,
+    nooit uit een vaste string. */
+ /* ❌ STOND: "Dakwerk (dakdekker) in Haarlem en omgeving, sinds 2008" —
+    en daaronder zei de vertrouwensrij nog een keer "18 jaar actief" en
+    "Werkt in Haarlem en omgeving". Drie regels voor twee feiten. De subregel
+    zegt nu WAT hij doet en WAAR; de rij eronder zegt hoe lang en hoe goed. */
+ /* branches.js noemt de branche "Dakwerk (dakdekker)" — handig in een
+    overzicht, lelijk op zijn eigen pagina. Haakjes eraf. */
+ $('h-sinds').textContent=String((BR&&BR.naam)||"Vakman").replace(/\s*\(.*?\)/,"")
+   +(C.regio?" in "+C.regio:"");
+ $('h-slug').value=slug; $('h-modus').value=isKlant?"namens":"meten";
+ $('h-bedrijf').value=isKlant?C.bedrijf:"";
+ /* het belelement boven het formulier bestaat niet meer — zie de toelichting
+    in de header. Deze controle blijft staan zodat een oude kopie van de
+    pagina niet stilletjes stukloopt op een element dat er niet is. */
+ if(C.telefoon && $('t-tel')){$('t-tel').href="tel:"+C.telefoon.replace(/[^0-9+]/g,'');$('t-telnr').textContent=C.telefoon;$('t-tel').className="tel on"}
+ $('pts').innerHTML=C.punten.map(function(t){return '<p>'+t+'</p>'}).join('');
+
+ /* ===== DE VERTROUWENSRIJ =================================================
+    Vier mogelijke onderdelen, elk alleen als het ER IS. Niets wordt afgerond,
+    aangevuld of verzonnen. Heeft hij geen reviews, dan staat er geen score —
+    geen "nieuw!", geen vijf grijze sterren, niets.
+
+    ⚠️ REVIEWS MOGEN HIER ALLEEN STAAN MET BRON. Een score zonder bron (de
+    plaats-id waar hij vandaan komt) wordt NIET getoond, hoe goed hij ook is.
+    Zonder bron kan niemand hem narekenen, en dan is het ons woord — precies
+    wat we op deze pagina nooit vragen van de bezoeker. */
+ (function(){
+  var r=[];
+  var g=C.google;
+  if(g && typeof g.score==='number' && g.aantal>0 && g.bron){
+   var heel=Math.round(g.score), st='';
+   for(var i=0;i<5;i++)st+=(i<heel?'★':'☆');
+   var tekst='<b>'+g.score.toFixed(1).replace('.',',')+'</b> uit '+g.aantal+' reviews';
+   r.push('<span class="tr"><span class="sterren" aria-hidden="true">'+st+'</span>'
+     +(g.url?'<a href="'+esc(g.url)+'" target="_blank" rel="noopener nofollow">'+tekst+'</a>':tekst)
+     +'<span class="gmerk">Google</span></span>');
+  }
+  /* jaren actief: uitgerekend, niet ingetypt, zodat hij volgend jaar klopt */
+  if(C.sinds && /^\d{4}$/.test(String(C.sinds))){
+   var jr=new Date().getFullYear()-parseInt(C.sinds,10);
+   if(jr>=1) r.push('<span class="tr"><b>'+jr+' jaar</b> vakman</span>');
+  }
+  /* regio staat al in de subregel boven de rij — hier niet nog een keer */
+  /* het KvK-nummer is geen sier: het is het enige wat de bezoeker zelf kan
+     natrekken zonder ons te geloven. */
+  if(VER.kvk) r.push('<span class="tr">KvK <b>'+esc(VER.kvk)+'</b></span>');
+  $('trust').innerHTML=r.join('');
+ })();
+
+ /* ===== DE KAART: waarom hij zijn nummer achterlaat =======================
+    Resultaat, niet instrument. En niet meer dan waar te maken is: wij
+    beloven het BERICHT en dat hij zelf belt — geen termijn die van een
+    koppeling afhangt die vandaag nog niet draait. */
+ var wie=isKlant?(C.voornaam||C.bedrijf):'de vakman';
+ $('c-kop').textContent=isKlant?(wie+' kijkt naar je aanvraag'):'Vraag een vakman terug te bellen';
+ /* de branche levert de subregel; staat die er niet, dan deze terugval */
+ $('c-sub').innerHTML=(BR&&BR.lander&&heelTekst(vulIn(BR.lander.subkop,C))&&vulIn(BR.lander.subkop,C))
+  || (isKlant
+   ?'Je krijgt een WhatsApp met een paar korte vragen. '+esc(wie)
+    +' leest je antwoorden voordat hij je belt.'
+   :'Je krijgt een WhatsApp met een paar korte vragen over je aanvraag.');
+ /* ❌ BR.lander.knop stond wel in branches.js maar werd NERGENS gelezen:
+    zes zorgvuldig geschreven knopteksten die niemand ooit heeft gezien. */
+ if(BR&&BR.lander&&BR.lander.knop&&heelTekst(BR.lander.knop))
+   $('btn').textContent=vulIn(BR.lander.knop,C);
+
+ /* ===== CITATEN UIT ECHTE REVIEWS ========================================
+    Zelfde regel als de score: alleen met bron, en alleen woordelijk. */
+ (function(){
+  var q=(C.google&&C.google.citaten)||[];
+  if(!C.google||!C.google.bron||!q.length)return;
+  $('q-kop').textContent='Wat klanten schreven';$('q-kop').hidden=false;
+  $('qs').innerHTML=q.slice(0,3).map(function(c){
+   return '<div class="q">“'+esc(c.tekst)+'”<span class="wie">'+esc(c.wie||'Google-review')+'</span></div>';
+  }).join('');
+ })();
+
+ if(C.fotobij)$('h-bij').textContent=C.fotobij;
+
+ /* ===== DE AI-MELDING, ÉÉN KEER, BIJ DE TOESTEMMING ======================
+    Stond hier als "...een AI-assistent: een computer, geen mens", en daarna
+    nog twee keer verderop. Drie keer dezelfde waarschuwing leest als een
+    bijsluiter. Hij blijft eenduidig — er staat dat het een digitale
+    assistent is en wie er verantwoordelijk is — maar hij schrikt niet af.
+    De AI-melding staat op drie plekken: dit vinkje, de bio van het nummer dat
+    appt, en de eerste zin van het eerste bericht ("de digitale assistent van
+    JouwLeads"). Dit vinkje is de sterkste van de drie — de bezoeker zet hem
+    zelf aan vóórdat er iets verstuurd is. Dat is informeren vooraf, en dat is
+    wat art. 50 lid 1 vraagt. */
+ /* ⚠️ DE BEDRIJFSNAAM MOET IN DE TOESTEMMINGSZIN ZELF STAAN, niet in de
+    regel eronder. branches.js zegt het bij de targeting met zoveel woorden:
+    staat de ontvangende partij niet in de toestemming, dan is die toestemming
+    niet geldig voor de partij die contact opneemt. Mijn eerste versie van deze
+    tekst had "Ja, app mij over deze aanvraag" met zijn naam pas in de tweede
+    zin — dat is precies de fout waar de doelbinding op stuk gaat. */
+ /* ⚠️ DE TOESTEMMING MOET HET WOORD "BELLEN" BEVATTEN.
+    Hier stond "mag mij op dit nummer appen". Dat dekt de WhatsApp (art. 11.7
+    lid 1) maar NIET het telefoongesprek van de vakman — dat is een ander
+    middel onder lid 2, met een eigen toestemmingsvereiste. ACM's eigen
+    toets of communicatie "gevraagd" is, eist drie dingen: eigen initiatief,
+    weten WELK BEDRIJF gaat bellen, en weten dat je om GEBELD WORDEN vraagt.
+    Dat derde ontbrak volledig. Onderzocht 29 november; de hele keten stond
+    daarmee op een grondslag die het belangrijkste contactmoment niet dekte.
+
+    Verder verwerkt, allemaal uit dezelfde bronnen:
+      · BEIDE verzenders apart genoemd. JouwLeads is verzender van het
+        bericht, de vakman van het gesprek. "JouwLeads namens Dirk" maakt
+        Dirk formeel niet de partij die toestemming heeft.
+      · ONDERWERP afgebakend — alles buiten dat onderwerp valt erbuiten.
+      · EXCLUSIVITEIT expliciet. Juridisch het sterkste wat we hebben en het
+        stond er niet. Let op: de dag dat één aanvraag naar twee vakmannen
+        gaat, is elke eerder gegeven toestemming in strijd met wat hier staat.
+      · EENMALIG, niet doorlopend. "Deze aanvraag", geen open einde.
+      · INTREKKEN, gratis en makkelijk.
+    ⚠️ Het vinkje mag NOOIT verplicht worden om het formulier te versturen:
+    toestemming die voorwaarde is voor de dienst is niet vrij gegeven. */
+ var waarvoor=(BR&&BR.naam?String(BR.naam).replace(/\s*\(.*?\)/,'').toLowerCase():'mijn aanvraag');
+ /* ⚠️⚠️ HIER STOND "mag mij bellen" EN DAT IS JURIDISCH IETS ANDERS.
+    Onderzocht 3 december, primaire bron: ACM's beslissing op bezwaar in de
+    GDL-zaak, rnr. 79 — "ACM benadrukt dat een verzoek naar zijn aard een
+    handelen van degene wie het betreft behelst". ACM weigert daar uitdrukkelijk
+    om "verzoek om te worden benaderd" en "toestemming om te mogen worden
+    benaderd" gelijk te stellen.
+    Dat onderscheid is bij ons alles. Art. 11.7 lid 2 Tw verbiedt ONGEVRAAGDE
+    commerciële telefoongesprekken; sinds 1 juli 2026 is de laatste uitzondering
+    (de klantrelatie) geschrapt. Maar GEVRAAGDE communicatie valt buiten dat
+    artikel. Het ACM-standpunt zegt letterlijk dat zo'n verzoek via een
+    webformulier kan worden gedaan, mits het "tenminste de naam van het bedrijf
+    of de organisatie en het onderwerp van gesprek" bevat.
+    "Mag mij bellen" is een toestemming. "Ik wil dat X mij belt over Y" is een
+    verzoek. Vijf woorden verschil, en ze staan aan weerszijden van de wet.
+    Rb. Rotterdam 21-02-2013 (LJN BZ4032, r.o. 6.2) voegt toe dat de consument
+    "een door hem gekozen partij" EN "een door hem gekozen wijze" moet aanwijzen
+    — vandaar dat beide kanalen hier met zoveel woorden staan.
+    ⚠️ EN HET GELDT VOOR ÉÉN GESPREK. Het standpunt eist een verzoek "voor
+    iedere afzonderlijke communicatie". Daarom staat er "deze aanvraag" en
+    nergens iets dat naar de toekomst wijst.
+
+    ZONDER VAKMAN KAN DIT NIET. Staat er geen bedrijfsnaam op de pagina, dan
+    ontbreekt het eerste vereiste en is er geen geldig verzoek om gebeld te
+    worden — hoe je het ook formuleert. Daarom vraagt die variant alleen wat ze
+    wél kan vragen: contact van JouwLeads zelf, per WhatsApp. Dat is een
+    elektronisch bericht (art. 11.7 lid 1, MvT kst-35421-3 noemt WhatsApp bij
+    naam) met een bij naam genoemde afzender. De vakman wordt pas genoemd
+    wanneer hij bekend is, en dán pas kan er om een gesprek worden gevraagd. */
+ $('optin-tekst').innerHTML=isKlant
+  ?'<b>Ik wil dat '+esc(C.bedrijf)+' mij belt of appt over '+esc(waarvoor)+'.</b>'
+   +'<br>'+esc(PLATFORM.naam||'JouwLeads')+' stuurt mij eerst een WhatsApp om de '
+   +'aanvraag door te nemen. Het gaat om deze aanvraag, en alleen '
+   +esc(C.bedrijf)+' krijgt mijn gegevens. Stoppen kan met één woord.'
+  :'<b>Ik wil dat '+esc(PLATFORM.naam||'JouwLeads')+' mij appt over '
+   +esc(waarvoor)+'.</b>'
+   +'<br>Je krijgt een WhatsApp om de aanvraag door te nemen. Welke vakman je '
+   +'aanvraag krijgt, hoor je daarin — en pas als je dat wilt, nemen we contact '
+   +'voor je op. Het gaat om deze aanvraag. Stoppen kan met één woord.';
+}catch(e){soft('de pagina kon niet helemaal gevuld worden: '+e.message)}
+
+/* ---- privacy. Artikel 13 wil: wie, wat, waarvoor, aan wie, hoe lang, welke
+   rechten. Hier staat precies wat er meegaat, dus komt er een veld bij in het
+   payload, dan komt het ook hier bij. ---- */
+var ident=esc(VER.naam||'Dit bedrijf')+(VER.plaats?' uit '+esc(VER.plaats):'')+(VER.kvk?', KvK '+esc(VER.kvk):'');
+var rechtRoute=VER.mail?'mail <a href="mailto:'+esc(VER.mail)+'">'+esc(VER.mail)+'</a>'
+ :(VER.tel?'bel '+esc(VER.tel):'antwoord &lsquo;stop&rsquo; op het WhatsApp-bericht');
+/* ⚠️ WIE DEZE PAGINA EXPLOITEERT MOET ERBIJ STAAN, en dat is geen beleefdheid.
+   ACM heeft in 2021 twee leadbedrijven — Leadle en Allfree — een last onder
+   dwangsom opgelegd (€3.700 en €8.900 per week) voor precies dit type pagina,
+   en dakdekkers worden in het besluit bij naam genoemd. De overtreding was
+   niet de toestemming maar MISLEIDING OVER DE IDENTITEIT EN DE LOCATIE VAN
+   DE HANDELAAR: pagina's die de indruk wekken dat je met een lokaal bedrijf
+   te maken hebt, terwijl onduidelijk is wie er achter zit.
+
+   Onze pagina staat op naam van de vakman en wordt door ons gehost — op het
+   oog hetzelfde object. Het verschil waar we op staan of vallen: de vakman
+   bestaat echt, is lokaal, krijgt de aanvraag alleen, en de bezoeker kan
+   zien wie de pagina draait. Dat laatste stond er niet.
+
+   OfferteAdviseur doet dit bij formulieren van partners ook zo: bovenaan
+   staat wie de partij is. Wij zetten het in de voet, direct bij de uitleg
+   over gegevens, want daar zoekt iemand het. */
+var exploitant = (PLATFORM.naam && PLATFORM.naam !== VER.naam)
+  ? ' Deze pagina wordt verzorgd door ' + esc(PLATFORM.naam)
+    + (PLATFORM.kvk ? ' (KvK ' + esc(PLATFORM.kvk) + ')' : '') + '.'
+  : '';
+$('ft-kort').innerHTML='Je naam, postcode en nummer gebruiken we om contact met je op te nemen over deze aanvraag. '
+ +'We leggen ook technische gegevens over dit bezoek vast.' + exploitant;
+$('pv-tx').innerHTML=
+ '<p><b>Wie.</b> '+ident+(VER.kvk?',':'')+' is verantwoordelijk voor deze gegevens.'+(VER.privacy?' <a href="'+esc(VER.privacy)+'" rel="noopener" target="_blank">Volledige privacyverklaring</a>.':'')+'</p>'
+ +'<p><b>Wat.</b> Je naam, postcode, mobiele nummer, en je toestemming met het tijdstip erbij. Daarna de antwoorden die je in WhatsApp geeft. '
+ +'En technische gegevens over dit bezoek: soort apparaat, schermbreedte, hoe lang je op deze pagina was, welke velden je invulde, of er een foutmelding kwam, en via welke advertentie je hier kwam. '
+ +'Die laatste groep gebruiken we alleen om dit formulier te verbeteren en misbruik te weren.</p>'
+ +'<p><b>Waarvoor.</b> '+(isKlant
+   ?'Contact met je opnemen over deze aanvraag. Niets anders: geen nieuwsbrief, geen verkoop aan derden.'
+   :'Contact met je opnemen over deze aanvraag. Je gegevens gaan alleen naar een dakdekker als je daar in het gesprek apart ja op zegt — we noemen dat bedrijf dan bij naam.')+'</p>'
+ +'<p><b>Wie het ziet.</b> '+(isKlant?esc(VER.naam||'het bedrijf')+' en de softwareleverancier die de berichten verstuurt en je aanvraag bewaart.':'Wij, en de softwareleverancier die de berichten verstuurt.')+' Verder niemand.</p>'
+ +'<p><b>Hoe lang.</b> '+esc(BEWAREN)+' na het laatste contact, daarna verwijderen we je aanvraag en het gesprek. Van je toestemming houden we alleen de tekst en het tijdstip, zodat we kunnen aantonen dat je die hebt gegeven.</p>'
+ +'<p><b>Je rechten.</b> Inzage, correctie, verwijdering, en je toestemming intrekken — '+rechtRoute+'. '
+ +'Je kunt ook klagen bij de <a href="https://autoriteitpersoonsgegevens.nl" rel="noopener" target="_blank">Autoriteit Persoonsgegevens</a>.</p>';
+
+/* ---- teamfoto: laag geprioriteerd, met tijdslimiet, en hij wijkt voor de lead ---- */
+var mono=(C.bedrijf||"").replace(/\b(de|het|een|van|der|den|vof|bv)\b/gi,' ').trim().split(/\s+/)
+ .slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase();
+function geenFoto(){$('h-foto').hidden=true;$('h-ph').style.display='block';
+ if(mono&&isKlant){$('h-mono').textContent=mono;$('h-mono').className='mono on'}}
+var fotoAf=function(){};
+function laadFoto(){
+ if(!C.foto){geenFoto();return}
+ if(!/^https:\/\//i.test(C.foto)){soft('de teamfoto-URL is geen https — niet geladen');geenFoto();return}
+ var im=$('h-foto'),t0=Date.now(),af=false;
+ function stop(waarom){if(af)return;af=true;clearTimeout(klok);
+  im.removeAttribute('srcset');im.removeAttribute('src');geenFoto();
+  if(waarom)soft('de teamfoto is afgebroken: '+waarom+'. Hosten op je eigen domein, max 300 kB.')}
+ var klok=setTimeout(function(){stop('na '+FOTO_MAX_MS+' ms nog niet binnen')},FOTO_MAX_MS);
+ im.onload=function(){if(af)return;af=true;clearTimeout(klok);
+  var ms=Date.now()-t0;
+  if(im.naturalWidth>40){im.hidden=false;$('h-ph').style.display='none';$('h-mono').className='mono';
+   if(ms>1200)soft('de teamfoto deed '+ms+' ms — te zwaar voor 4G in de regen')}
+  else geenFoto()};
+ im.onerror=function(){if(af)return;af=true;clearTimeout(klok);geenFoto()};
+ im.alt="Team van "+C.bedrijf;
+ if(C.foto2x)im.srcset=C.foto+' 1x, '+C.foto2x+' 2x';
+ im.src=C.foto;
+ fotoAf=function(){stop('')};   /* de lead gaat voor de foto */
+}
+if('requestIdleCallback' in window)requestIdleCallback(laadFoto,{timeout:1500});
+else setTimeout(laadFoto,400);
+
+/* ---- de reis: tijd, afbreken en hervatten, laatste veld ----
+   Alles wat hier bij komt, moet in de privacytekst staan. Geen volledige
+   user-agent, van de referrer alleen het domein. */
+var T0=Date.now(),SS=null,R,weg=0;
+try{SS=window.sessionStorage}catch(e){}
+function rPut(){try{SS.setItem('reis',JSON.stringify(R))}catch(e){}}
+var pr={};try{pr=JSON.parse(SS.getItem('reis')||'{}')}catch(e){}
+R={bezoeken:(pr.bezoeken||0)+1,ms:pr.ms||0,ms_weg:pr.ms_weg||0,weg_keer:pr.weg_keer||0,
+ velden:pr.velden||[],laatst_veld:pr.laatst_veld||"",ms_eerste:pr.ms_eerste||0,
+ pogingen:pr.pogingen||0,fouten:pr.fouten||{},tel_gewijzigd:!!pr.tel_gewijzigd,wijze:"fetch"};
+R.hervat=R.bezoeken>1||(R.weg_keer>0&&R.velden.length>0);
+function apparaat(){var u=navigator.userAgent||'';
+ var soort=/iPad|Tablet/i.test(u)?'tablet':/Mobi|Android|iPhone|iPod/i.test(u)?'mobiel':'desktop';
+ var os=/iPhone|iPad|iPod/i.test(u)?'iOS':/Android/i.test(u)?'Android':/Windows/i.test(u)?'Windows'
+  :/Mac OS X/i.test(u)?'macOS':/Linux/i.test(u)?'Linux':'anders';
+ return soort+'/'+os}
+function bronHost(){try{return document.referrer?new URL(document.referrer).hostname:''}catch(e){return''}}
+function snap(){
+ var tot=R.ms+(Date.now()-T0),o={js:true,
+  sec_op_pagina:Math.round(tot/1000),
+  sec_tot_eerste_veld:R.ms_eerste?Math.round(R.ms_eerste/1000):null,
+  laatst_veld:R.laatst_veld,velden:R.velden.join(','),
+  afgebroken_en_hervat:!!R.hervat,weg_keer:R.weg_keer,sec_weg:Math.round(R.ms_weg/1000),
+  paginabezoeken:R.bezoeken,pogingen:R.pogingen,fouten:R.fouten,
+  nummer_gewijzigd:!!R.tel_gewijzigd,verzendwijze:R.wijze,kop:KOP,
+  apparaat:apparaat(),breedte:innerWidth};
+ $('reis').value=JSON.stringify(o);return o;
+}
+f.addEventListener('focusin',function(e){
+ var id=e.target.id; if(!id||id==='bedrijfsnaam')return;
+ if(!R.ms_eerste)R.ms_eerste=R.ms+(Date.now()-T0);
+ R.laatst_veld=id;
+ if(R.velden[R.velden.length-1]!==id)R.velden=R.velden.concat(id).slice(-24);
+ snap();rPut();
+},true);
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){weg=Date.now();R.weg_keer++;R.ms+=Date.now()-T0;T0=Date.now();rPut()}
+ else{if(weg){R.ms_weg+=Date.now()-weg;weg=0;if(R.velden.length)R.hervat=true}T0=Date.now();snap();rPut();naBeurt()}
+});
+addEventListener('pagehide',function(){R.ms+=Date.now()-T0;T0=Date.now();rPut()});
+addEventListener('online',function(){naBeurt();qLeeg()});
+snap();
+
+/* de toestemmingstekst woordelijk vastleggen: dit IS het bewijs van toestemming */
+function optinTekst(){var e=$('optin-tekst');
+ return String((e&&(e.innerText||e.textContent))||'').replace(/\s+/g,' ').trim()}
+
+/* ---- validatie. Streng: een typefout appt een vreemde. ---- */
+function naamOk(v){v=v.trim();return v.length>1&&v.length<71&&!/\d\d\d|@|https?:|www\./i.test(v)&&v.replace(/[\s\d.,'’-]/g,'').length>1}
+function pcPlat(v){return (v||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
+function pcOk(v){v=pcPlat(v);return /^[1-9]\d{3}[A-Z]{2}$/.test(v)&&!/^(SS|SD|SA)$/.test(v.slice(4))}
+function pcToon(v){v=pcPlat(v).slice(0,6);return v.length>4?v.slice(0,4)+' '+v.slice(4):v}
+/* alles eruit tot het nationale nummer: 06 / +31 / 0031 / 31 / (0) / spaties / streepjes */
+function telPlat(v){
+ var d=(v||'').replace(/[^\d+]/g,'').replace(/^\+/,'00').replace(/^0031/,'31').replace(/^00/,'');
+ if(d.indexOf('31')===0&&d.length>9)d=d.slice(2);
+ return d.replace(/^0+/,'');
+}
+function telNep(n){return /^(\d)\1{8}$/.test(n)||/^6(\d)\1{7}$/.test(n)||n==='612345678'||n==='687654321'}
+function telOk(v){var n=telPlat(v);return /^6[1-9]\d{7}$/.test(n)&&!telNep(n)}
+function telFout(v){var n=telPlat(v);
+ return !n?'Vul je mobiele nummer in.'
+ :telNep(n)?'Dit is een voorbeeldnummer. Vul je eigen nummer in.'
+ :n.charAt(0)!=='6'?'Dat lijkt een vast nummer. WhatsApp werkt alleen op een 06-nummer.'
+ :n.length<9?'Er mist een cijfer: een 06-nummer heeft tien cijfers.'
+ :n.length>9?'Dat zijn te veel cijfers voor een 06-nummer.'
+ :'Controleer je 06-nummer.'}
+function telToon(v){var n=telPlat(v);return '06 '+n.slice(1,3)+' '+n.slice(3,5)+' '+n.slice(5,7)+' '+n.slice(7)}
+function bad(id,aan,tekst){var e=$(id),r=$('e-'+id);
+ e.classList.toggle('bad',aan); e.setAttribute('aria-invalid',aan?'true':'false');
+ r.classList.toggle('on',aan); if(aan){if(tekst)r.textContent=tekst;R.fouten[id]=(R.fouten[id]||0)+1}}
+
+$('postcode').addEventListener('input',function(){
+ var v=pcToon(this.value);
+ if(this.selectionStart===this.value.length&&v!==this.value)this.value=v;
+ bad('postcode',false)});
+$('naam').addEventListener('input',function(){bad('naam',false)});
+$('tel').addEventListener('input',function(){bad('tel',false);
+ if(bevestigd){R.tel_gewijzigd=true;bevUit()}});
+$('optin').addEventListener('change',function(){$('chk').classList.remove('bad');$('e-optin').classList.remove('on')});
+
+/* ---- bevestigen en versturen ---- */
+var bevestigd=false,bezig=false;
+function bevUit(){$('bev').style.display='none';$('btn').style.display='block';bevestigd=false}
+$('bev-nee').addEventListener('click',function(){R.tel_gewijzigd=true;bevUit();$('tel').focus();$('tel').select()});
+
+f.addEventListener('submit',function(ev){
+ if(bezig){ev.preventDefault();return}
+ var naam=$('naam').value.trim(),pc=$('postcode').value,tel=$('tel').value,opt=$('optin').checked,ok=true;
+ R.pogingen++;
+ if(!naamOk(naam)){bad('naam',true,'Vul je naam in zoals je genoemd wordt.');ok=false}else bad('naam',false);
+ if(!pcOk(pc)){bad('postcode',true);ok=false}else bad('postcode',false);   /* tekst staat al in #e-postcode */
+ if(!telOk(tel)){bad('tel',true,telFout(tel));ok=false}else bad('tel',false);
+ $('chk').classList.toggle('bad',!opt); $('e-optin').classList.toggle('on',!opt);
+ if(!opt){ok=false;R.fouten.optin=(R.fouten.optin||0)+1}
+ snap();rPut();
+ if(!ok){ev.preventDefault();var b=document.querySelector('.bad,.check.bad');if(b)b.scrollIntoView({block:'center'});return}
+
+ /* ⚠️ A/B: NUMMERBEVESTIGING AAN OF UIT.
+    De extra stap vangt typefouten — een cijfer fout en de WhatsApp gaat naar
+    een vreemde, en dan betaalt de vakman voor een lead die nooit aankomt.
+    Maar hij kost ook een klik, en elke klik kost inzendingen.
+    Welke kant zwaarder weegt, weten we niet, en dat is precies waarom het
+    een variant is en geen mening.
+
+    ⚠️ WAT WE METEN IS NIET DE INZENDING. Een variant die meer formulieren
+    oplevert maar meer onbereikbare nummers, is duurder per GEKWALIFICEERDE
+    aanvraag en dus slechter. De variant reist daarom mee naar de backend
+    (veld `variant`), zodat hij naast de uitkomst van het gesprek gelegd kan
+    worden en niet naast het aantal inzendingen. */
+ if(AB.bevestig && !bevestigd){ /* het nummer één keer terugvragen */
+  ev.preventDefault();
+  $('bev-num').textContent=telToon(tel);
+  $('bev').style.display='block'; $('btn').style.display='none';
+  bevestigd=true; $('bev-ja').focus(); $('bev').scrollIntoView({block:'center'});
+  return;
+ }
+ if($('bedrijfsnaam').value){ev.preventDefault();klaar(tel,'bot');return} /* bot in de honeypot */
+
+ fotoAf();   /* een half gedownloade teamfoto mag de lead niet vertragen */
+ var nu=new Date().toISOString();
+ $('h-tijd').value=nu; $('h-e164').value='31'+telPlat(tel);
+ var reis=snap(), L={
+  lead_id:LEAD_ID, verzend_poging:1,
+  naam:naam, postcode:pcToon(pc), postcode4:pcPlat(pc).slice(0,4),
+  telefoon:'31'+telPlat(tel),
+  klant_slug:slug, klant_bedrijf:isKlant?C.bedrijf:"", klant_plaats:isKlant?C.plaats:"",
+  modus:isKlant?"namens":"meten", branche:BRANCHE, assistent:ASSISTENT, kop:KOP,
+  optin:true, optin_tekst:optinTekst(),
+  optin_tijdstip:nu,
+  pagina:location.href, bron:bronHost(),
+  apparaat:apparaat(), reis:reis};
+ 'utm_source utm_medium utm_campaign utm_content utm_term adset fbclid'.split(' ').forEach(function(k){L[k]=P.get(k)||""});
+
+ if(typeof fetch!=='function'||!live){
+  if(live){                              /* geen fetch: de browser post zelf.
+     De verborgen velden hierboven gaan mee, dus ook lead_id en het tijdstip. */
+   R.wijze='formulier';snap();parkeer(L);return;
+  }
+  ev.preventDefault();R.wijze='geen-webhook';snap();parkeer(L);klaar(tel,'test',L);return;
+ }
+ ev.preventDefault();
+ bezig=true; var b2=$('bev-ja');b2.disabled=true;b2.textContent='Versturen…';
+ verstuurLead(L)
+  .then(function(){try{SS.removeItem('reis')}catch(e){} klaar(tel,'verzonden')})
+  .catch(function(e){
+    /* ⚠️ ONDERSCHEID TUSSEN "KWIJT" EN "GEWEIGERD".
+       Het vangnet (parkeren + opnieuw proberen) is er voor een verbinding die
+       hapert. Een aanvraag die de database WEIGERT — ongeldig nummer,
+       ongeldige postcode — wordt daar nooit beter van: dan proberen we twaalf
+       keer hetzelfde opnieuw en blijft de consument op een scherm staan dat
+       zegt dat het goed komt. Die moet het meteen weten. */
+    if(/^geweigerd:/.test(String(e && e.message))){
+      bezig=false; b2.disabled=false; b2.textContent='Ja, stuur mij de vier vragen';
+      bad('tel', true, 'We konden je aanvraag niet verwerken: '
+        + String(e.message).replace(/^geweigerd:\s*/,'')
+        + '. Controleer je nummer en postcode.');
+      try{ R.wijze='geweigerd'; snap(); }catch(x){}
+      return;
+    }
+    noodplan(L,tel);
+  });
+});
+
+/* ---- versturen, met een echte afbreker ----
+   De oude versie had een setTimeout zonder AbortController: na 7 seconden ging
+   het vangnet weg terwijl de originele fetch nog liep en later alsnog landde.
+   Twee aanvragen, twee keer "Hoi Jan, ik ben Rosa", twee keer betalen. */
+function verstuurLead(p){
+ if(!live||typeof fetch!=='function')return Promise.reject(new Error('niet live'));
+ var ac=null; try{if(typeof AbortController==='function')ac=new AbortController()}catch(e){}
+ var klok=setTimeout(function(){if(ac)ac.abort()},TIMEOUT);
+ /* De database verwacht één jsonb-argument: {"p": {...}}. Zo kan de lander er
+    later een veld bij doen zonder dat PostgREST de hele insert met een 400
+    weigert op een onbekende sleutel — en dan is die aanvraag weg. */
+ var hd={'Content-Type':'application/json'};
+ if(VIA_DB && ANON){ hd.apikey=ANON; hd.Authorization='Bearer '+ANON; }
+ var opt={method:'POST',headers:hd,
+  body:JSON.stringify(VIA_DB?{p:p}:p),keepalive:true};
+ if(ac)opt.signal=ac.signal;
+ return fetch(DOEL,opt).then(function(r){
+  clearTimeout(klok);
+  if(!r||r.ok===false)throw new Error('http '+(r?r.status:'?'));
+  /* ⚠️ HTTP 200 IS GEEN BEVESTIGING. Dit stond hier: `return r` — klaar.
+     PostgREST geeft 200 zodra de FUNCTIE heeft gedraaid, ook als die
+     {"ok":false,"reden":"ongeldig nummer of postcode"} teruggeeft. De
+     consument kreeg dan een bedankscherm met "Rosa stuurt je nu een bericht"
+     terwijl er niets was opgeslagen en er nooit iets zou komen.
+     Dat is precies wat de externe audit vermoedde, en het klopte.
+     §10: "De consumentenlander mag uitsluitend een succesvol bedankscherm
+     tonen nadat duurzame ontvangst van de aanvraag is bevestigd."
+
+     Nu lezen we het antwoord. Lukt dat niet, dan is dat GEEN reden om te
+     falen — bij de oude n8n-route is er geen jsonb-antwoord en is een 200
+     wél het signaal. Alleen een expliciete `ok:false` is een afwijzing. */
+  return r.json().then(function(j){
+    if(j && j.ok === false)
+      throw new Error('geweigerd: ' + (j.reden || 'onbekende reden'));
+    /* `dubbel:true` is géén fout: dezelfde inzending kwam twee keer binnen en
+       de database heeft hem één keer bewaard. Dat is de bedoeling. */
+    return { r:r, uit:(j||{}) };
+  }, function(){ return { r:r, uit:{} } });   /* geen json = oude route */
+ },function(e){clearTimeout(klok);throw e});
+}
+
+/* ---- vangnet: beacon + wachtrij + opnieuw proberen ---- */
+function qLees(){try{var a=JSON.parse(localStorage.getItem(QS)||'[]');
+ return (a instanceof Array?a:[]).filter(function(x){return x&&x.p&&x.p.lead_id&&x.t})}catch(e){return[]}}
+function qSchrijf(a){try{localStorage.setItem(QS,JSON.stringify(a.slice(-20)))}catch(e){}}
+function parkeer(p){var a=qLees(),nieuw=true;
+ for(var i=0;i<a.length;i++)if(a[i].p.lead_id===p.lead_id){a[i]={p:p,t:a[i].t};nieuw=false}
+ if(nieuw)a.push({p:p,t:Date.now()});
+ qSchrijf(a)}
+function qWeg(id){qSchrijf(qLees().filter(function(x){return x.p.lead_id!==id}))}
+function qSchoon(){var nu=Date.now(),a=qLees(),b=a.filter(function(x){return nu-x.t<WACHT_MAX});
+ if(b.length!==a.length){qSchrijf(b);
+  try{console.warn('[lander] '+(a.length-b.length)+' geparkeerde aanvraag(en) ouder dan '
+   +Math.round(WACHT_MAX/60000)+' min verwijderd: te oude toestemming om nog een WhatsApp op te sturen.')}catch(e){}}
+ return b}
+
+function noodplan(p,tel){
+ /* sendBeacon met type application/json dwingt een CORS-preflight die een
+    beacon niet kan doen: de browser gooit hem weg en geeft toch true terug.
+    text/plain is een "simple request" en gaat er zonder preflight uit. */
+ /* ⚠️ GEEN BEACON NAAR DE DATABASE.
+    Een sendBeacon kan geen headers zetten, en de database heeft de apikey- en
+    Authorization-header nodig. Een beacon zou dus een 401 opleveren terwijl
+    sendBeacon alsnog true teruggeeft — dan denken wij dat de lead weg is en is
+    hij nergens. Daarom: alleen een beacon naar de n8n-route, en bij de
+    databaseroute vertrouwen we op keepalive (die overleeft het sluiten van de
+    pagina) plus de wachtrij in localStorage. */
+ var ok=false;
+ if(VIA_DB){
+  p.reis.verzendwijze='wachtrij';
+ } else {
+  p.reis.verzendwijze='beacon';
+  try{if(live&&navigator.sendBeacon)
+   ok=navigator.sendBeacon(DOEL,new Blob([JSON.stringify(p)],{type:'text/plain;charset=UTF-8'}))}catch(e){}
+ }
+ parkeer(p);          /* ALTIJD. Een beacon bevestigt niets, dus is hij geen bewijs. */
+ klaar(tel,ok?'wacht':'niet',p);
+ naStart(p,tel);
+}
+
+/* opnieuw proberen zolang de bedankpagina open staat */
+var na={p:null,tel:'',af:false,bezig:false,i:0,n:0};
+function naStart(p,tel){if(!live)return;na.p=p;na.tel=tel;na.af=false;na.i=0;na.n=0;naPlan()}
+function naPlan(){if(na.af||!na.p||na.n>=12)return;
+ var w=LADDER[Math.min(na.i,LADDER.length-1)];na.i++;setTimeout(naBeurt,w)}
+function naBeurt(){
+ if(na.af||na.bezig||!na.p||!live)return;
+ na.bezig=true;na.n++;
+ var p=na.p;p.nagezonden=true;p.verzend_poging=na.n+1;p.reis.verzendwijze='nazending';
+ var r=$('t-retry');if(r.className.indexOf('on')>=0){r.disabled=true;r.textContent='Bezig…'}
+ verstuurLead(p).then(function(){
+  na.af=true;na.bezig=false;qWeg(p.lead_id);
+  try{SS.removeItem('reis')}catch(e){}
+  klaar(na.tel,'verzonden');
+ },function(e){
+  na.bezig=false;
+  /* ⚠️ EEN GEWEIGERDE AANVRAAG NIET BLIJVEN HERHALEN.
+     De ladder probeert het twaalf keer opnieuw, oplopend tot twee minuten.
+     Bij een haperende verbinding is dat precies goed. Bij een ongeldig
+     nummer is het twaalf keer hetzelfde antwoord, en blijft de consument
+     ondertussen op een scherm staan dat belooft dat er een appje komt.
+     Begrensde retries, maar ook: retries alleen waar ze iets kunnen oplossen. */
+  if(/^geweigerd:/.test(String(e && e.message))){
+   na.af=true; qWeg(p.lead_id);
+   r.className='t-retry'; r.disabled=true;
+   soft('aanvraag geweigerd door de server: '+String(e.message).replace(/^geweigerd:\s*/,''));
+   return;
+  }
+  r.disabled=false;r.textContent='Nu opnieuw proberen';naPlan();
+ });
+}
+$('t-retry').addEventListener('click',naBeurt);
+
+/* ---- het bedankscherm vertelt per geval de waarheid ---- */
+function telHref(){return C.telefoon?C.telefoon.replace(/[^0-9+]/g,''):''}
+function belZin(){return (isKlant&&C.telefoon)
+ ?' Bel '+esc(C.bedrijf)+' direct op <a href="tel:'+telHref()+'">'+esc(C.telefoon)+'</a>.':''}
+function belKort(){return (isKlant&&C.telefoon)
+ ?' Bel '+esc(C.bedrijf)+' direct op <a href="tel:'+telHref()+'">'+esc(C.telefoon)+'</a>.':''}
+function klaar(tel,status,p){
+ $('card').style.display='none';
+ var groen=(status==='verzonden'||status==='bot');
+ $('wa').className='wa';$('t-retry').className='alt';$('t-note').className='note';$('t-ai').className='ai';
+ if(groen){
+  $('t-kop').textContent='Bedankt, het staat binnen';
+  $('thx').innerHTML=(isKlant?esc(ASSISTENT)+' van <b>'+esc(C.bedrijf)+'</b> stuurt je nu een bericht op <b class="num">'+telToon(tel)+'</b>.'
+   :'We sturen je nu een WhatsApp op <b class="num">'+telToon(tel)+'</b>.')+'<br>Hou je telefoon even bij de hand.';
+  if(waOk){$('wa').href='https://wa.me/'+WA_NUMMER;$('wa').className='wa on'}
+  $('t-note').innerHTML=(WA_WEERGAVENAAM?'Het bericht komt van <b>'+esc(WA_WEERGAVENAAM)+'</b>. ':'')
+   +'Geen bericht binnen vijf minuten? Controleer je nummer.'+belZin();
+  $('t-note').className='note on';$('t-ai').className='ai on';
+ }else if(status==='wacht'||status==='niet'){
+  $('t-kop').textContent=status==='wacht'?'Verzonden, nog niet bevestigd':'Je aanvraag staat nog niet binnen';
+  $('thx').innerHTML=(status==='wacht'
+   ?'Je aanvraag is weggestuurd op een haperende verbinding. '
+   :'Je aanvraag staat op dit toestel en is nog niet verzonden. ')
+   +'<b>Hou deze pagina even open</b>: we proberen het opnieuw.';
+  $('t-retry').className='alt on';
+  $('t-note').innerHTML=(belKort()||'Probeer het over een paar minuten nog eens.').trim()
+   +' Een bewaarde aanvraag versturen we tot twee uur na je toestemming. Daarna niet meer.';
+  $('t-note').className='note on';
+  if(status==='wacht')$('t-ai').className='ai on';
+ }else{ /* test: er is geen webhook ingevuld */
+  $('t-kop').textContent='Teststand — er is niets verzonden';
+  $('thx').innerHTML='Deze pagina heeft nog geen <b>WEBHOOK</b>. Je aanvraag staat alleen in deze browser en er komt geen WhatsApp.';
+  $('t-note').innerHTML='Voor de bouwer: vul <code>WEBHOOK</code> bovenaan het script en test opnieuw. '
+   +'De aanvraag gaat alsnog weg zodra de webhook er is, tot twee uur na de toestemming.';
+  $('t-note').className='note on';
+ }
+ $('thanks').style.display='block'; scrollTo(0,0);
+}
+
+/* ---- geparkeerde leads: bij elke paginaweergave, en als het net terugkomt ---- */
+function qLeeg(){
+ if(!live||typeof fetch!=='function')return;
+ qSchoon().forEach(function(x){
+  var p=x.p;
+  if(na.p&&!na.af&&na.p.lead_id===p.lead_id)return;  /* de ladder is er al mee bezig */
+  p.nagezonden=true;p.vertraging_sec=Math.round((Date.now()-x.t)/1000);
+  p.verzend_poging=(p.verzend_poging||1)+1;
+  verstuurLead(p).then(function(){qWeg(p.lead_id)},function(){});
+ });
+}
+qSchoon();qLeeg();
+
+/* ================= CONFIGCONTROLE EN TEKSTCONTROLE =================
+   HARD  = de pagina kan haar werk niet doen of mag geen gegevens oogsten.
+   ZACHT = alleen in de console, en op de pagina met ?check=1 erachter. */
+function soft(m){zacht.push(m);
+ try{console.warn('[lander] '+String(m).replace(/<[^>]+>/g,''))}catch(e){}
+ if(CHECK)balk()}
+function balk(){
+ var lijst=hard.slice();
+ if(CHECK)lijst=lijst.concat(zacht);
+ if(!lijst.length)return;
+
+ /* ⚠️ DE BALK IS NOOIT VOOR DE BEZOEKER. Staat de configuratie fout, dan
+    verdwijnt het FORMULIER: een lander die haar werk niet kan doen, vraagt ook
+    geen telefoonnummer. De bezoeker krijgt één zin in #hero-tx, de bouwer
+    krijgt alles in de console en achter ?check=1. */
+ if(hard.length && !CHECK){
+  var kaart=$('card'); if(kaart) kaart.style.display='none';
+  var h=$('hero-tx');
+  if(h) h.innerHTML='Deze pagina is op dit moment niet beschikbaar. '
+    +(isKlant&&C.telefoon ? 'Je kunt '+esc(C.bedrijf)+' rechtstreeks bellen op <a href="tel:'
+      +esc(String(C.telefoon).replace(/[^0-9+]/g,''))+'">'+esc(C.telefoon)+'</a>.'
+      : 'Probeer het later nog eens.');
+  try{console.error('[lander] GESTOPT, formulier verborgen:\n - '+hard.join('\n - '))}catch(e){}
+  return;
+ }
+
+ $('cfg-tx').innerHTML='<b>'+(hard.length?'Deze pagina is nog niet af':'Controle (?check=1)')+'</b>'
+  +'<ul>'+lijst.map(function(m){return '<li>'+m+'</li>'}).join('')+'</ul>';
+ $('cfg').className='alarm on';
+}
+
+var VERBODEN=[
+ [/weet je (waar je aan toe|wat )/i,'belooft kennis als uitkomst'],
+ [/weet je wat je dak/i,'belooft een diagnose'],
+ [/duidelijk is wat er aan de hand/i,'belooft een diagnose'],
+ [/wat er aan de hand is/i,'toegezegde beoordeling'],
+ [/(komen?|langs) kijken|langskomen|inspectie|op locatie/i,'belooft een bezoek dat niemand toezegde'],
+ [/gratis|kosteloos/i,'maakt het template marketing i.p.v. utility'],
+ [/garantie|gegarandeerd/i,'garantiebelofte'],
+ [/binnen 24 uur|vandaag nog|zelfde dag|morgen al/i,'uitkomstbelofte met een termijn'],
+ [/beste dakdekker|goedkoopste|voordeligst|laagste prijs|scherpste/i,'superlatief'],
+ [/€|\beuro\b|\bprijs\b|\btarief\b|vanaf \d/i,'prijs hoort niet op de lander'],
+ [/\bu\b|\buw\b/,'op deze pagina is het je en jij']
+];
+function tekstControle(){
+ var t=' ';
+ ['h-titel','h-sinds','c-kop','c-sub','trust','optin-tekst','pts','u-tekst','t-kop','ft-kort'].forEach(function(i){
+  var e=$(i); if(e)t+=' '+(e.textContent||'')});
+ ['A','B','C'].forEach(function(k){if(KOPPEN[k])t+=' '+KOPPEN[k].h1+' '+KOPPEN[k].h2});
+ t=t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+ VERBODEN.forEach(function(v){var m=t.match(v[0]);
+  if(m)soft('tekstregel: &lsquo;'+esc(m[0])+'&rsquo; — '+v[1])});
+}
+
+if(!live)hard.push('<b>WEBHOOK</b> staat nog op <code>'+esc(String(WEBHOOK).slice(0,30))+'</code>. '
+ +'Elke aanvraag blijft in deze browser staan en gaat <b>nooit</b> weg.');
+if(!VER.naam)hard.push('Er staat geen <b>verwerkingsverantwoordelijke</b> op deze pagina'
+ +(isKlant?' — vul <code>bedrijf</code> bij deze klant.':' — vul <code>PLATFORM.naam</code> voor de meet-stand.'));
+if(!VER.kvk)hard.push('Geen <b>KvK-nummer</b>'+(isKlant?' bij klant <code>'+esc(slug)+'</code>':' in <code>PLATFORM</code>')
+ +'. Zonder identiteit mag je geen naam, postcode en nummer verzamelen, en keurt Meta de advertentie af.');
+if(!VER.mail)hard.push('Geen <b>mailadres voor privacyverzoeken</b>'+(isKlant?' bij klant <code>'+esc(slug)+'</code>':' in <code>PLATFORM</code>')
+ +'. De consument kan zijn inzage- of verwijderverzoek nergens kwijt.');
+if(live&&!waOk)soft('<b>WA_NUMMER</b> is geen geldig verzendnummer (<code>'+esc(WA_NUMMER)+'</code>). De WhatsApp-knop op het bedankscherm blijft verborgen.');
+if(!WA_WEERGAVENAAM)soft('<b>WA_WEERGAVENAAM</b> is leeg. De consument ziet de weergavenaam van ons nummer, niet die van de vakman. Vul hem, dan staat hij op het bedankscherm.');
+if(!VER.privacy)soft('geen link naar een volledige privacyverklaring'+(isKlant?' bij klant <code>'+esc(slug)+'</code>':'')+'. Het blok in de voet is het minimum.');
+if(isKlant&&!C.telefoon)soft('klant <code>'+esc(slug)+'</code> heeft geen telefoonnummer. Dan heeft de consument geen uitweg als het versturen hapert.');
+tekstControle();
+balk();
+
+}  /* ---- einde start() ---- */
+
+/* ============================================================================
+   DE DRIE UITKOMSTEN. Er is geen vierde, en met opzet geen terugval.
+   ============================================================================ */
+function geenPagina(titel, uitleg, slugTonen){
+  /* ⚠️ GEEN FORMULIER. Dit is het hele punt. Een formulier zonder vakman
+     levert een aanvraag op die aan niemand toebehoort, met een toestemming
+     die geen bedrijf noemt. Die mogen we niet doorgeven en niet bewaren.
+     Dus: uitleg, en een weg terug. Geen velden. */
+  document.title = titel;
+  var b = document.body;
+  b.innerHTML =
+    '<main style="max-width:34rem;margin:0 auto;padding:4rem 1.25rem;'
+  + 'font:400 1rem/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#12262C">'
+  + '<h1 style="font-size:1.5rem;line-height:1.25;margin:0 0 .75rem">' + esc(titel) + '</h1>'
+  + '<p style="margin:0 0 1.25rem;color:#4A5A61">' + uitleg + '</p>'
+  + (slugTonen ? '<p style="font:.8rem/1.5 ui-monospace,Menlo,monospace;color:#8A969B;margin:0 0 1.5rem">'
+      + 'pagina: ' + esc(slugTonen) + '</p>' : '')
+  + '<p style="margin:0"><a href="https://' + esc(String(PLATFORM.naam||"jouwleads.nl").toLowerCase())
+  + '" style="color:#12262C">' + esc(PLATFORM.naam || "JouwLeads.nl") + '</a></p>'
+  + '</main>';
+}
+
+(function(){
+  /* zonder ?k= is dit onze eigen meetpagina: niets op te halen, direct tekenen */
+  if(!slug){ start(null); return; }
+
+  var afgebroken = false;
+  /* ⚠️ EEN TIJDSLIMIET, want anders hangt de pagina op een trage verbinding
+     eeuwig op een lege body en is de advertentieklik weg zonder spoor. */
+  var klok = setTimeout(function(){
+    if(afgebroken) return; afgebroken = true;
+    geenPagina("Deze pagina laadt niet",
+      "We kunnen de gegevens van dit bedrijf nu niet ophalen. Probeer het over "
+    + "een minuut opnieuw, of ga naar onze eigen pagina.", slug);
+  }, 8000);
+
+  haalKlant(slug).then(function(d){
+    if(afgebroken) return; afgebroken = true; clearTimeout(klok);
+
+    if(d && d.gevonden && d.adverteert){ start(d); return; }
+
+    if(d && d.gevonden && d.adverteert === false){
+      if(d.reden === "gepauzeerd")
+        return geenPagina("Dit bedrijf neemt nu geen nieuwe aanvragen aan",
+          "De aanmeldingen staan tijdelijk stil. Er is niets met je gegevens "
+        + "gebeurd &mdash; je hebt nog niets ingevuld.", slug);
+      if(d.reden === "nog_niet_af")
+        return geenPagina("Deze pagina is nog niet klaar",
+          "Dit bedrijf is nog aan het inrichten. Er kunnen nog geen aanvragen "
+        + "binnenkomen.", slug);
+      if(d.reden === "gestopt")
+        return geenPagina("Dit bedrijf is gestopt met aanvragen",
+          "Er kunnen geen nieuwe aanvragen meer binnenkomen via deze pagina.", slug);
+      /* onvolledig: actief gezet maar mist kvk of mailadres. De consument mag
+         niet horen welk veld ontbreekt — dat is onze binnenkant. */
+      return geenPagina("Deze pagina is nog niet klaar",
+        "Er ontbreken nog gegevens van dit bedrijf, en zonder die gegevens mag "
+      + "er geen formulier staan. We hebben het bedrijf hierover bericht.", slug);
+    }
+
+    if(d && d.reden === "netwerk" || d && d.reden === "geen_database")
+      return geenPagina("Deze pagina laadt niet",
+        "We kunnen de gegevens van dit bedrijf nu niet ophalen. Probeer het over "
+      + "een minuut opnieuw.", slug);
+
+    /* onbekende slug: een verkeerde of oude advertentie-URL */
+    geenPagina("Deze pagina bestaat niet",
+      "De link die je gebruikte wijst naar een bedrijf dat we niet kennen. "
+    + "Misschien is de advertentie oud.", slug);
+  });
+})();
+
+/* NIET OPGELOST: de teamfoto wordt afgebroken op tijd, niet op bytes. De
+   weergavenaam in WhatsApp blijft die van ons nummer. Een JS-syntaxfout hier
+   valt buiten het vangnet, want dan draait de noscript-stijl ook niet: test
+   elke wijziging een keer in de browser. */
+
+/* ---- bezoekteller ------------------------------------------------------
+   ⚠️ GEEN COOKIE, GEEN IP, GEEN BEZOEKER-ID. Dit telt BEZOEKEN per dag per
+   pagina, niet mensen. Daarom is er geen toestemming nodig — art. 11.7a Tw
+   gaat over het lezen en plaatsen van gegevens op iemands apparaat, en dat
+   gebeurt hier niet — en hoeft er geen cookiebanner op precies de pagina die
+   we willen optimaliseren.
+   De prijs: je telt bezoeken, geen unieke bezoekers. Daarom heet het zo in
+   trechter(), en niet "bezoekers".
+   ⚠️ EN HET MAG NOOIT IETS OPHOUDEN. Een teller die een pagina kan vertragen
+   kost omzet. Vandaar keepalive, geen await en een lege catch: mislukt dit,
+   dan merkt de bezoeker er niets van en mist er alleen een telling. */
+(function(){
+  try{
+    var bron = "";
+    try{
+      var P = new URLSearchParams(location.search);
+      bron = (P.get("utm_source") || P.get("bron") ||
+              (document.referrer ? new URL(document.referrer).hostname : "")) || "";
+    }catch(e){}
+    var u = String(API || "").replace(/\/+$/,""), a = String(ANON || "");
+    if(!u || !a) return;
+    fetch(u + "/rest/v1/rpc/bezoek_tellen", {
+      method:"POST", keepalive:true,
+      headers:{ "Content-Type":"application/json", apikey:a, Authorization:"Bearer "+a },
+      body: JSON.stringify({ p_pagina:"lander", p_bron: bron })
+    }).catch(function(){});
+  }catch(e){}
+})();
+
+</script>
+</body>
+</html>

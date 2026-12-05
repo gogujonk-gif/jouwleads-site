@@ -1,0 +1,20 @@
+jouwleads.nl
+build        392f997fc0f8
+gepubliceerd 2026-12-05T00:37:53.517Z
+bestanden    10
+
+c93af8b133da  afspraken.js
+e4c3c374b134  app.html
+fc9458d1ecc9  betaald.html
+fa6294d31147  branches.js
+1829b011958f  index.html
+32b1daeb2838  lander.html
+5662143fa8cb  prijs.js
+3e1a09957320  privacy.html
+1829b011958f  site.html
+841bf1f3a47f  voorwaarden.html
+
+Deze lijst wordt bij elke publicatie opnieuw geschreven en daarna byte voor
+byte geverifieerd tegen het live adres. Komt een md5 hier niet overeen met
+wat je downloadt, dan kijk je naar een andere versie dan er gepubliceerd is,
+en is caching of de Pages-bouw de oorzaak — niet de code.

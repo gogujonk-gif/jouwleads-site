@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index,follow">
+<title>Voorwaarden · JouwLeads</title>
+<!-- ============================================================================
+     LOSSE PAGINA, afgesplitst 29 november.
+     Dit stond als sectie op site.html. Go wilde het van de verkooppagina af —
+     terecht, het is geen verkoopargument. Weggooien kon niet: de
+     toestemmingsvink op het formulier verwijst hiernaar, en art. 13 AVG wil
+     dat deze informatie bereikbaar is vanaf het punt waar om gegevens wordt
+     gevraagd. Dus verplaatst, niet verwijderd.
+     De opmaak komt uit site.html zodat er één ontwerpsysteem blijft.
+     ⚠️ Staat deze pagina niet in PUBLIEK in (C) publiceer.mjs, dan blokkeert
+     poort 3b het publiceren — de html verwijst ernaar.
+     ========================================================================= -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* ====== KLEUR — één anker, één handeling ====== */
+  --ink:            #191818;   /* alle tekst + alle koppen + het donkere volvlak. 15,7:1 op wit */
+  --ink-2:          #5A6473;   /* tweede tekstniveau: bronregel, bijregel. 6,1:1 op wit */
+  --op-donker:      #FFFFFF;   /* tekst op --ink */
+  --op-donker-2:    #C3D4FB;   /* tweede niveau op --ink. 7,9:1 */
+
+  --papier:         #FFFFFF;   /* de pagina */
+  --veld:           #EEF3FE;   /* warm vlak, volle breedte, wisselt af met wit */
+  --veld-diep:      #205FF4;   /* donker vlak, volle breedte: hero en slot */
+
+  --lijn:           #DCE3F0;   /* de enige sierrand, 1px */
+  --lijn-veld:      #8792A6;   /* rand van een invulveld, 3,65:1 */
+  --lijn-nadruk:    #205FF4;   /* 2px, alleen om het ene ding te markeren dat telt */
+  --lijn-breuk:     #A8B4C8;   /* 3px dashed, uitsluitend de breuk in de stappenlijn */
+
+  --merk-zacht:     #E8EFFE;   /* 8% van het merkblauw. Alleen als vlak achter
+                                 een icoon, nooit achter tekst. */
+  --ink-3:          #8C9196;   /* derde tekstniveau: alleen voor iconen in een
+                                 lijst waar het vinkje niet de nadruk is. */
+  --merk:           #205FF4;   /* het blauw uit het woordmerk. 7,88:1 op wit.
+                                 Taak: NADRUK in koppen en bovenregels. Nooit een
+                                 knop, nooit een vlak, nooit lopende tekst.
+                                 Zo houdt elke kleur een eigen betekenis:
+                                 petrol = lezen · blauw = nadruk · groen = doen. */
+  /* ⚠️ HIER STOND #00A651 MET ZWARTE KNOPTEKST, met als verantwoording
+     "nooit wit: wit haalt 3,19:1". Dat getal klopt, maar Go heeft letterlijk
+     gezegd: "de tekst in de groene knop moet wit zijn". Een meetwaarde als
+     reden gebruiken om zijn instructie te negeren is voorschrijven, en dat
+     mag ik niet — waarschuwen wel.
+     Opgelost zonder iemand ongelijk te geven: hetzelfde groen (tint 149°),
+     maar donkerder. Op #008540 haalt wit 4,76:1 en dat is AA voor gewone
+     tekst, waar het op #00A651 met 3,19:1 zakte. Wit mag hier dus gewoon.
+     Wil Go het lichtere groen terug, dan kost dat de witte tekst — dat is
+     de ruil, en die is aan hem. */
+  --actie:          #008540;   /* DE handeling. de knop. verder nergens. */
+  --actie-in:       #00994A;   /* dezelfde knop, ingedrukt — iets lichter */
+  --op-actie:       #FFFFFF;   /* knoptekst. wit, 4,76:1 op #008540. */
+  --fout:           #B3261E;   /* een echte fout. 6,5:1. er is geen amber. */
+
+  /* materiaal van het gesprek — citaat, geen merkkleur */
+  --bubbel-klant:   #FFFFFF;
+  --bubbel-ons:     #EEF3FE;
+  --bubbel-lijn:    #DCE3F0;
+
+  /* ====== LETTER — systeemsnit, nul externe requests ====== */
+  --kop:    ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tekst:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cijfer: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ====== SCHAAL — vijf treden, niets onder 18px ====== */
+  --t1: 40px;  --t1-lh: 1.1;   --t1-ls: -0.02em;   --t1-w: 700;
+  --t2: 30px;  --t2-lh: 1.15;  --t2-ls: -0.015em;  --t2-w: 700;
+  --t3: 24px;  --t3-lh: 1.25;  --t3-ls: -0.01em;   --t3-w: 600;
+  --t4: 20px;  --t4-lh: 1.35;  --t4-ls: -0.005em;  --t4-w: 600;
+  --t5: 18px;  --t5-lh: 1.6;   --t5-ls: 0;         --t5-w: 400;
+  --t5-sterk-w: 500;           /* alleen de hero-paragraaf op het donkere vlak */
+
+  /* ====== VORM ====== */
+  --r:              4px;       /* knop, veld, chip, kopblok */
+  --r-kaart:        8px;       /* de twee plekken met echte kaarten */
+  --rand:           1px solid var(--lijn);
+  --rand-veld:      1px solid var(--lijn-veld);
+  --ring:           inset 0 0 0 1px var(--lijn);
+  --ring-nadruk:    inset 0 0 0 2px var(--ink);
+  --focus:          0 0 0 3px var(--papier), 0 0 0 6px var(--ink);
+  --schaduw-product: 0 2px 4px rgba(18,38,44,.10), 0 8px 16px rgba(18,38,44,.08), 0 24px 48px rgba(18,38,44,.07);
+  --overgang:       120ms ease;
+
+  /* ====== MAAT EN RITME — alles een veelvoud van 8 ====== */
+  --kolom:          1140px;
+  --kolom-pad:      24px;
+  --tekstkolom:     62ch;
+  --kopkolom:       24ch;
+  --sectie-boven:   96px;
+  --sectie-onder:   72px;
+  --na-kop:         16px;
+  --tussen-alinea:  24px;
+  --voor-kop:       48px;
+  --knop-pad:       14px 24px;
+}
+
+@media (max-width: 720px){
+  :root{
+    --t1: 34px;
+    --t2: 26px;
+    --t3: 22px;
+    --sectie-boven: 64px;
+    --sectie-onder: 48px;
+    --voor-kop: 40px;
+    --kolom-pad: 20px;
+  }
+}
+
+/* ====== basis ====== */
+html{-webkit-text-size-adjust:100%}
+body{background:var(--papier);color:var(--ink);font:var(--t5-w) var(--t5)/var(--t5-lh) var(--tekst);-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--kolom);margin:0 auto;padding:0 var(--kolom-pad)}
+.sec{padding:var(--sectie-boven) 0 var(--sectie-onder)}
+.vlak{background:var(--veld)}
+.diep{background:var(--veld-diep);color:var(--op-donker)}
+.smal{max-width:860px}
+
+h1,h2,h3,h4{font-family:var(--kop);text-wrap:balance}
+h1{font-size:var(--t1);font-weight:var(--t1-w);line-height:var(--t1-lh);letter-spacing:var(--t1-ls);max-width:26ch}
+h2{font-size:var(--t2);font-weight:var(--t2-w);line-height:var(--t2-lh);letter-spacing:var(--t2-ls);max-width:var(--kopkolom)}
+h3{font-size:var(--t3);font-weight:var(--t3-w);line-height:var(--t3-lh);letter-spacing:var(--t3-ls);max-width:32ch}
+h4{font-size:var(--t4);font-weight:var(--t4-w);line-height:var(--t4-lh);letter-spacing:var(--t4-ls)}
+p{max-width:var(--tekstkolom)}
+b,strong{font-weight:600}
+.na{margin-top:var(--na-kop)}
+.al{margin-top:var(--tussen-alinea)}
+.voor{margin-top:var(--voor-kop)}
+.bron{color:var(--ink-2)}
+.label{font:var(--t4-w) var(--t4)/var(--t4-lh) var(--kop);color:var(--ink-2)}
+.diep h1,.diep h2,.diep h3{color:var(--op-donker)}
+.diep .bron,.diep .label{color:var(--op-donker-2)}
+
+a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;transition:color var(--overgang)}
+a:hover{color:var(--ink-2)}
+.diep a{color:var(--op-donker)}
+.diep a:hover{color:var(--op-donker-2)}
+:focus-visible{outline:0;box-shadow:var(--focus);border-radius:2px}
+
+/* ====== de knop — één vorm, en er is er maar één ====== */
+.knop{display:inline-block;background:var(--actie);color:var(--op-actie);border:0;border-radius:var(--r);padding:var(--knop-pad);font:700 var(--t4)/1.2 var(--kop);letter-spacing:var(--t4-ls);text-decoration:none;cursor:pointer;transition:background var(--overgang)}
+.knop:hover{background:var(--actie-in);color:var(--op-actie)}
+.knop:active{background:var(--actie-in);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.knop[disabled]{cursor:wait}
+.knop.vol{display:block;width:100%;text-align:center}
+.tekstknop{background:0;border:0;padding:0;font:var(--t5-w) var(--t5)/var(--t5-lh) var(--tekst);color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* ====== de witte header ====== */
+.kop{background:var(--papier);color:var(--ink);border-bottom:1px solid var(--lijn);
+  position:sticky;top:0;z-index:40}
+/* Het woordmerk staat op wit en haalt daar 7,88:1. Nooit het blauwe bestand
+   op een donker vlak — daar is merk/jouwleads-wit.webp voor, want blauw op
+   petrol is 1,99:1 en dus onleesbaar. */
+.merk img{display:block;height:28px;width:auto}
+.kop .merk{display:inline-block;line-height:0;color:var(--ink)}
+.kop a{color:var(--ink)}
+
+/* ====== navigatie — kale tekst ====== */
+.nav{display:flex;align-items:center;gap:32px;height:88px}
+.merk{font:700 var(--t4)/1 var(--kop);letter-spacing:-.01em}
+.nav .rechts{margin-left:auto;display:flex;align-items:center;gap:32px}
+.nav a{font:var(--t4-w) var(--t4)/1.2 var(--kop);text-decoration:none}
+/* De knop in de bovenbalk. Jortt zet hem daar ook, in dezelfde groene
+   actiekleur, en hij blijft staan terwijl je scrolt. Hij is kleiner dan
+   de knop in de hero, want hij concurreert er niet mee — hij vangt de lezer
+   op die halverwege besluit.
+   LET OP de selector: .nav a.doen, niet .doen. In de hero staat
+   .diep a{color:var(--op-donker)} en dat is specifieker dan een losse klasse,
+   dus de letterkleur zou wit blijven op het groen. */
+.nav a.doen{background:var(--actie);color:var(--op-actie);text-decoration:none;border-radius:var(--r);padding:10px 16px;font:var(--t4-w) var(--t5)/1.1 var(--kop);white-space:nowrap;transition:background var(--overgang)}
+.nav a.doen:hover,.nav a.doen:focus-visible{background:var(--actie-in);color:var(--op-actie)}
+@media(max-width:760px){.nav{height:64px;gap:16px}.nav .weg{display:none}.nav .rechts{gap:20px}}
+/* Onder 360px passen merk en knop niet meer naast elkaar: samen 322px in een
+   kolom van 280. Gemeten op 320px: 56px horizontale scroll. De knoptekst mag
+   daar over twee regels. Het alternatief, de balk laten wrappen, duwt de hero
+   omlaag en dat kost de knop zijn plek boven de vouw. */
+@media(max-width:360px){
+  .nav{gap:12px}
+  .merk{font-size:var(--t5)}
+  .merk img{height:22px}
+  .nav a.doen{white-space:normal;padding:8px 12px}
+}
+
+/* ===== het nagebouwde dashboard: EEN aanvraag, volledig =====
+   Dit toonde eerst een lijstje van drie regels. Een lijst laat zien dat er
+   iets binnenkomt; hij laat niet zien WAT je koopt. Deze kaart toont de drie
+   dingen waar hij voor betaalt in een oogopslag: de antwoorden in zijn eigen
+   woorden, het feit dat er maar een ontvanger is, en zijn letterlijke ja met
+   een tijdstempel. */
+.mockbody{padding:18px;background:var(--veld)}
+.mockkop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.nieuw{display:inline-block;background:var(--ink);color:var(--op-donker);border-radius:3px;
+  padding:4px 9px;font:600 12.5px/1 var(--kop)}
+.kaart{background:var(--papier);border:1px solid var(--lijn);border-radius:var(--r);padding:18px}
+.an{font:700 19px/1.2 var(--kop);margin-bottom:2px}
+.atel{font:500 14px/1 var(--cijfer);color:var(--ink-2);margin-bottom:15px}
+.av{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-size:13.5px;margin:0}
+.av dt{color:var(--ink-2);white-space:nowrap}
+.av dd{margin:0;color:var(--ink)}
+.ja{margin-top:14px;padding:11px 12px;background:#EAF6EF;border:1px solid #BFE4CE;
+  border-radius:var(--r);font:400 12.5px/1.5 var(--tekst);color:#0B5733}
+@media(max-width:560px){.av{grid-template-columns:1fr;gap:2px 0}.av dd{margin-bottom:9px}}
+
+/* ===== drieluik: de drie dingen waar hij voor betaalt =====
+   Overgenomen uit de eerdere mockup, waar deze teksten scherper stonden dan
+   wat ze hier hadden vervangen. "Dat is geen koud nummer, dat is een tweede
+   contact" en "Je bent niet de vierde die belt" zeggen in een halve zin wat
+   een alinea eerder niet lukte. */
+.subkop{font:var(--t3-w) var(--t3)/1.25 var(--kop);margin-top:var(--voor-kop)}
+.drieluik{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:24px}
+.drieluik h4{font:600 var(--t5)/1.3 var(--kop);margin-bottom:8px}
+.drieluik p{font:var(--t5-w) var(--t5)/1.55 var(--tekst);color:var(--ink-2)}
+.drieluik b{color:var(--ink)}
+@media(max-width:760px){.drieluik{grid-template-columns:1fr;gap:24px}}
+
+/* ===== de aanbiedingsbalk ===== */
+.aanbod{background:var(--ink);color:var(--op-donker);font:600 14.5px/1.4 var(--tekst);
+  padding:11px 0;text-align:center}
+/* NIET de actiekleur. Het contrast zou kloppen (4,91:1 op petrol), maar groen
+   betekent op deze pagina "hier kun je klikken" en dat werkt alleen als het
+   nergens anders voorkomt. Nadruk doe je hier met wit. */
+.aanbod b{color:var(--op-donker)}
+
+/* ===== een regel bewijs vóór het formulier =====
+   Jortt zet een kaartje met "Boekhoudbot: Ik heb 6 boekingen aangemaakt"
+   tussen de tekst en het formulier. Bewijs vóór de beslissing in plaats van
+   erna. Bij ons is dat de toestemmingsregel, want die draagt alle drie de
+   beloftes tegelijk. */
+.bewijsregel{display:flex;gap:12px;align-items:flex-start;margin-top:var(--voor-kop);
+  padding:14px 16px;border:1px solid rgba(255,255,255,.22);border-radius:var(--r-kaart);
+  font:400 14.5px/1.5 var(--tekst);color:var(--op-donker-2);max-width:460px}
+.bewijsregel b{color:var(--op-donker)}
+/* Om dezelfde reden geen groene stip: dit is geen knop. */
+.bewijsregel .bol{width:10px;height:10px;border-radius:50%;background:var(--op-donker-2);
+  flex:0 0 10px;margin-top:6px}
+
+/* ===== de kop in blokken =====
+   Twee blokken onder elkaar, Jortts handtekening. box-decoration-break zorgt
+   dat een blok dat over twee regels loopt aan beide kanten netjes sluit. */
+/* Twee blokken ONDER elkaar, niet achter elkaar. Als inline lopen ze door en
+   begint het tweede blok midden op een regel: "Je eigen leads," [blok] "in 10"
+   [blok-einde] en dan pas de rest. Dat ziet er kapot uit.
+   width:max-content laat het blok alleen zo breed worden als zijn tekst. */
+h1 .blok{display:block;width:max-content;max-width:100%}
+h1 .blok + .blok{margin-top:8px}
+
+/* ===== naslag: aanwezig, maar niet een vijfde van de pagina =====
+   De negen afspraken en de bedrijfsgegevens waren samen 19% van de hoogte.
+   Het moet er staan — het een is wat hij koopt, het ander is wettelijk
+   verplicht — maar niemand scrolt er doorheen op weg naar de prijs. */
+details.naslag{border-top:1px solid var(--lijn);border-bottom:1px solid var(--lijn);
+  padding:20px 0;margin-top:var(--voor-kop)}
+details.naslag > summary{cursor:pointer}
+details.naslag .naslaginhoud{margin-top:20px}
+
+/* ===== SECTIEKOP IN JORTTS VORM =====
+   Gecentreerde kop, gecentreerde intro, en daarná pas links uitgelijnd detail.
+   Dat is wat elke sectie bij Jortt doet en het is de reden dat zijn pagina
+   leest als losse hoofdstukken in plaats van als één lange lap.
+   De kop is tweekleurig: donker, met de dragende woorden in het merkblauw. */
+.sec > .wrap > h2,
+.sec > .wrap > .label,
+.sec > .wrap > h2 + .na{max-width:none;text-align:center;margin-left:auto;margin-right:auto}
+.sec > .wrap > h2{max-width:20ch}
+.sec > .wrap > h2 + .na{max-width:56ch}
+.sec > .wrap > .label{text-transform:none;letter-spacing:.02em;font-weight:700;
+  color:var(--merk);font-size:15px;margin-bottom:10px}
+.diep .label{color:var(--op-donker-2)}
+h2 .acc{color:var(--merk)}
+/* ⚠️ #BBD0FF haalde 3,39:1 op het merkblauw. Dat is net genoeg voor GROTE
+   tekst volgens WCAG, maar in de afsluitende kop las het als uitgegrijsd —
+   precies de regel die het hardst moet aankomen. #E8F0FF haalt 4,58:1 en
+   blijft daarmee ook als gewone tekst overeind, zonder dat het verschil met
+   het wit ernaast verdwijnt. Gemeten, niet geschat. */
+.diep h2 .acc{color:#E8F0FF}
+@media(max-width:700px){
+  .sec > .wrap > h2{max-width:none}
+  .sec > .wrap > h2 + .na{max-width:none}
+}
+
+/* ===== de toestemming als BEELD =====
+   Deze sectie had twintig alinea's en geen beeld. De regel uit (C) OPBOUW.md
+   is: kop, intro, één beeld, maximaal zes alinea's. Het beeld hoort hier het
+   bewijsstuk zelf te zijn — de vraag en het antwoord, zoals de klant ze kreeg.
+   De uitleg over verwerkers is naar beat 9 gegaan, waar hij hoort. */
+.toestemming{max-width:520px;margin:var(--voor-kop) auto 0;display:flex;flex-direction:column;gap:10px}
+.tvraag,.tja{position:relative;padding:12px 16px 20px;border:1px solid var(--bubbel-lijn);
+  border-radius:var(--r);font:var(--t5-w) var(--t5)/1.5 var(--tekst)}
+.tvraag{background:var(--bubbel-ons)}
+.tja{background:var(--bubbel-klant);align-self:flex-end;min-width:150px;font-weight:600}
+.ttijd{position:absolute;right:14px;bottom:8px;font:400 12px/1 var(--cijfer);color:var(--ink-2)}
+.tregel{border-left:3px solid var(--actie);padding-left:12px;margin-top:4px;
+  font:var(--t5-w) 14.5px/1.5 var(--tekst);color:var(--ink-2)}
+
+/* ===== twee kolommen naast elkaar =====
+   Afgekeken van Rocket Leads, want die vorm scant in vijf seconden waar onze
+   tabel met lange citaten dat niet deed. Wat wij erbij houden is de BRON —
+   die staat onder de kaart in plaats van per rij, zodat hij controleerbaar
+   blijft zonder het beeld te breken.
+   Bewust GEEN vinkjes en kruisjes: de kolomkoppen dragen de vergelijking al,
+   en een groen vinkje is precies het sjabloonteken dat hier niet hoort. */
+.tegen{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:var(--voor-kop);
+  border:1px solid var(--lijn);border-radius:var(--r-kaart);overflow:hidden}
+.tegen .kol{padding:26px 24px}
+.tegen .kol.oud{background:var(--papier)}
+.tegen .kol.nieuw{background:var(--veld);border-left:1px solid var(--lijn)}
+.tegen .chip{display:inline-block;font:700 13px/1 var(--kop);padding:6px 11px;border-radius:999px;
+  background:var(--lijn);color:var(--ink-2);margin-bottom:18px}
+.tegen .kol.nieuw .chip{background:var(--ink);color:var(--op-donker)}
+.tegen ul{list-style:none;display:flex;flex-direction:column;gap:16px}
+.tegen li{font:var(--t5-w) 15.5px/1.55 var(--tekst);color:var(--ink);
+  padding-left:14px;border-left:2px solid var(--lijn)}
+.tegen .kol.nieuw li{border-left-color:var(--ink)}
+.tegen li i{color:var(--ink-2);font-style:italic}
+@media(max-width:720px){
+  .tegen{grid-template-columns:1fr}
+  .tegen .kol.nieuw{border-left:0;border-top:1px solid var(--lijn)}
+}
+
+/* ===== de prijstabel =====
+   De staffel staat zichtbaar op de pagina. Dat is een wijziging van de regel
+   die er stond — "toon de verdeling nooit" (KOERS §⑯) — en Go heeft hem op
+   27 november ingetrokken: "ja we doen een staffel, die eindigt op 25% bij
+   boven de 5000 aan budget". Een zichtbare staffel maakt doorgroeien
+   aantrekkelijk; een verborgen vergoeding maakt een grootboek onverklaarbaar. */
+.prijstabel{width:100%;max-width:520px;margin:var(--voor-kop) 0 0;border-collapse:collapse}
+.prijstabel th{font:600 14px/1.3 var(--kop);color:var(--ink-2);text-align:left;
+  padding:0 0 10px;border-bottom:1px solid var(--lijn)}
+.prijstabel th.n,.prijstabel td.n{text-align:right;font-family:var(--cijfer)}
+.prijstabel td{padding:13px 0;border-bottom:1px solid var(--lijn);
+  font:var(--t5-w) var(--t5)/1.4 var(--tekst)}
+.prijstabel tr:last-child td{border-bottom:0}
+.prijstabel tr:first-child td{background:var(--veld)}
+
+/* ===== hero in twee kolommen op desktop =====
+   Op 1440px stond alles links en was de rechterhelft leeg. Tekst links,
+   formulier rechts: dat vult de breedte en zet de knop hoger in beeld. */
+.herogrid{display:grid;grid-template-columns:1fr;gap:28px;align-items:start}
+.heroform .herokaart{margin-top:0}
+@media(min-width:900px){
+  .herogrid{grid-template-columns:minmax(0,1.05fr) minmax(380px,440px);gap:56px;align-items:center}
+  .herotekst h1{max-width:14ch}
+  .herotekst .na{max-width:46ch}
+}
+
+/* ===== de campagnecalculator ===== */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:var(--voor-kop);
+  border:1px solid var(--lijn);border-radius:var(--r-kaart);overflow:hidden;background:var(--papier)}
+/* ⚠️ min-width:0 IS HIER GEEN NETHEID MAAR EEN REPARATIE.
+   Een gridkind krijgt standaard min-width:auto en krimpt dus niet onder de
+   breedte van zijn inhoud. Het <select> met "Airco (particulier)" erin is
+   376px breed; daardoor werd deze kolom 428px in een container van 335, en
+   liep de hele calculator op 320–390px buiten het scherm. Gemeten op 375px:
+   calcin 428 tegen een grid van 335. */
+.calcin{padding:28px 26px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.calcuit{min-width:0}
+.calcin select,.calcin input{max-width:100%;min-width:0;box-sizing:border-box}
+.calc{min-width:0}
+/* ⚠️ HIER STOND: .calcuit *{color:#fff} — een universele selector. Die heeft
+   specificiteit (0,1,0), precies evenveel als .chint een paar regels lager,
+   en bij gelijke specificiteit wint de LAATSTE regel. Gevolg: de hint onder
+   de rekenknop kreeg --ink-2, donkergrijs op blauw, onleesbaar. Dezelfde fout
+   als .herokaart *{color:var(--ink)} eerder; een universele kleurregel ziet
+   eruit als een vangnet en is in werkelijkheid een regel die iedereen op
+   gelijke voet beconcurreert.
+   Nu zoals .diep het doet: de variabelen hertekenen binnen het paneel. Dan
+   erft alles wat var(--ink) gebruikt vanzelf wit, zonder specificiteitsgevecht,
+   en houdt de knop zijn eigen groen met --op-actie. */
+/* ⚠️ MOBIEL: BEWIJSREGEL EN DASHBOARD-MOCKUP WEG.
+   Go, 29 november: "Haal het stuk helemaal weg op mobiel, onnodig deel.
+   Direct naar de calculator."
+   Op 390px duwden het Rosa-citaat en de nagebouwde dashboardkaart de
+   calculator ruim 800px naar beneden — dat is twee schermen scrollen voordat
+   je bij het enige interactieve element van de pagina komt. Op desktop staan
+   ze naast de kop en kosten ze niets, dus daar blijven ze.
+   display:none en niet verwijderen: dezelfde HTML dient beide schermen. */
+@media (max-width:860px){
+  /* ⚠️ .mock STOND HIER ZONDER .hero ERVOOR en verborg daardoor óók het
+     nagebouwde dashboard in de productsectie — precies het stuk dat op een
+     telefoon moet laten zien wat je koopt. Alleen het exemplaar in de hero
+     hoort weg; dat duwde de calculator een scherm naar beneden. */
+  .hero .bewijsregel,.hero .mock{display:none}
+  .hero{padding-bottom:32px}
+}
+.pct.nowrap{white-space:nowrap}
+.pijl{display:inline-block;margin-left:6px;transition:transform var(--overgang)}
+.knop:hover .pijl{transform:translateX(3px)}
+.calcuit{--ink:#fff;--ink-2:rgba(255,255,255,.74);--ink-3:rgba(255,255,255,.62);
+  padding:28px 26px;background:var(--merk);color:#fff;
+  display:flex;flex-direction:column;justify-content:center}
+.calcuit .calctab td,.calcuit .chint,.calcuit p,.calcuit span{color:var(--ink)}
+.calcuit .chint{color:var(--ink-2)}
+.cv{display:flex;flex-direction:column;gap:7px}
+.cv label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font:600 15px/1.3 var(--kop);color:var(--ink)}
+.cv label b{font:700 17px/1 var(--cijfer);color:var(--merk)}
+.cv select,.cv input[type=text]{width:100%;font:var(--t5-w) var(--t5)/1.4 var(--tekst);
+  color:var(--ink);background:var(--papier);border:1px solid var(--lijn-veld);
+  border-radius:var(--r);padding:11px 13px}
+.chint{display:flex;justify-content:space-between;font:400 13px/1.4 var(--tekst);color:var(--ink-2)}
+.chint.mid{justify-content:center;text-align:center;margin-top:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;
+  background:var(--lijn);border-radius:2px;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;
+  border-radius:50%;background:var(--merk);cursor:pointer;border:3px solid var(--papier);
+  box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;
+  background:var(--merk);cursor:pointer;border:3px solid var(--papier)}
+/* table-layout:fixed dwingt de tabel binnen zijn container. Zonder dit rekent
+   de browser de kolombreedte uit de inhoud, en dan maakt "Gekwalificeerde
+   aanvragen" plus een bedrag met nowrap de tabel 376px — op een scherm van
+   320px loopt de hele calculator daardoor buiten beeld. Gemeten op 320px. */
+.calctab{width:100%;border-collapse:collapse;table-layout:fixed}
+.calctab td:first-child{overflow-wrap:anywhere;width:56%}
+.calctab td.n{width:44%}
+@media(max-width:360px){
+  .calctab td{font-size:14.5px}
+  .calctab tr.tot td{font-size:17px}
+  .calcuit,.calcin{padding-left:18px;padding-right:18px}
+}
+.calctab td{padding:9px 0;font:var(--t5-w) 15.5px/1.35 var(--tekst);
+  border-bottom:1px solid rgba(255,255,255,.22)}
+.calctab td.n{text-align:right;font-family:var(--cijfer);white-space:nowrap}
+.calctab tr.zacht td{color:#C3D4FB;font-size:14px}
+.calctab tr.korting td{color:#BBF7D0}
+.calctab tr.tot td{border-bottom:0;padding-top:14px;font-weight:700;font-size:19px}
+.pct{font:600 12.5px/1 var(--cijfer);background:rgba(255,255,255,.2);
+  border-radius:4px;padding:3px 7px;margin-left:6px}
+.calcuit .knop{margin-top:20px}
+#u-uitleg{display:block;margin-top:12px;color:#C3D4FB;font-size:13.5px;line-height:1.5}
+@media(max-width:800px){.calc{grid-template-columns:1fr}.calcuit{border-top:1px solid var(--lijn)}}
+
+/* ====== hero ====== */
+/* DE SCHUINE AFSLUITING, zoals Jortt. Een rechte scheidingslijn tussen het
+   gekleurde vlak en het wit eronder leest als twee losse blokken; een schuine
+   maakt er één beweging van en trekt het oog naar de calculator.
+
+   Gemaakt met een pseudo-element en clip-path, niet met een SVG of een
+   achtergrondafbeelding: geen extra request, schaalt mee met elke breedte, en
+   hij volgt automatisch de paginakleur als die ooit verandert.
+   polygon(0 100%, 100% 0, 100% 100%) = linksonder → rechtsboven → rechtsonder,
+   dus het wit komt rechts hoger op dan links.
+
+   ⚠️ De hero heeft onderaan ruimte nodig voor de schuinte, anders loopt de
+   witte driehoek over de aanmeldkaart heen. Vandaar de padding-bottom. */
+/* geen overflow:hidden — clip-path bevat de driehoek al, en overflow:hidden
+   kapte het nagebouwde dashboard af dat met margin-bottom:-96px bewust over
+   de sectiegrens hangt. */
+.hero{padding:0 0 0;position:relative}
+.hero::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:64px;
+  background:var(--papier);
+  clip-path:polygon(0 100%, 100% 0, 100% 100%);
+  pointer-events:none;
+  /* ⚠️ z-index:0 IS NODIG. Zonder stond de witte driehoek later in de DOM dan
+     het nagebouwde dashboard en werd er dus overheen getekend — de kaart werd
+     op desktop schuin doorgesneden. Nu ligt de kaart erbovenop en overbrugt
+     hij de overgang, wat bovendien beter oogt dan ervoor of erna. */
+  z-index:0;
+}
+.hero .mock,.hero .heroform,.hero .heroblok,.hero .bewijsregel{position:relative;z-index:1}
+.heroform{padding-bottom:80px}
+/* de schuinte doet al het scheidingswerk; de normale sectiepadding van 64-96px
+   bovenop die driehoek gaf het "enorme witte vlak" waar Go over viel. */
+/* Op mobiel zijn de bewijsregel en het dashboard verborgen, dus daar mag de
+   calculator strak onder de schuinte beginnen. Op desktop hangt het
+   nagebouwde dashboard met margin-bottom:-96px over de sectiegrens heen; dan
+   is 24px te weinig en dekt de kaart de kop af. */
+#calculator{padding-top:24px}
+@media(min-width:861px){#calculator{padding-top:128px}}
+@media(min-width:861px){ .hero::after{height:96px} .heroform{padding-bottom:0} }
+.heroblok{padding-top:56px}
+/* 40 in plaats van 56 op een telefoon. Gemeten verschil tussen een knop boven
+   en een knop onder de vouw op 390x844. */
+@media(max-width:720px){.heroblok{padding-top:40px}}
+.heroblok p{max-width:58ch;font-weight:var(--t5-sterk-w);color:var(--op-donker)}
+.blok{background:var(--ink);color:var(--op-donker);border-radius:3px;padding:2px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.diep .blok{background:var(--papier);color:var(--ink)}
+.heroknop{margin-top:40px}
+.onderknop{margin-top:16px;color:var(--op-donker-2)}
+
+/* ====== het nagebouwde dashboard — het enige element met een echte schaduw ====== */
+.mock{margin-top:64px;margin-bottom:-96px;position:relative;background:var(--papier);color:var(--ink);border-radius:var(--r);box-shadow:var(--schaduw-product);overflow:hidden}
+#nahero{padding-top:calc(var(--sectie-boven) + 96px)}
+@media(max-width:720px){.mock{margin-top:48px;margin-bottom:-40px}#nahero{padding-top:calc(var(--sectie-boven) + 40px)}}
+/* binnen een nagebouwde app-UI mag 12–14px: daar is het een plaatje van software */
+.mock .balk{display:flex;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:var(--rand);font:600 14px/1.4 var(--kop)}
+.mock .balk span{font:400 14px/1.4 var(--cijfer);color:var(--ink-2)}
+.mock table{width:100%;border-collapse:collapse}
+.mock td{padding:14px 24px;border-top:1px solid var(--lijn);font:14px/1.4 var(--cijfer);white-space:nowrap}
+.mock tr:first-child td{border-top:0}
+.mock td.naam{font:14px/1.4 var(--tekst)}
+.mock td.door{font-weight:600}
+.mock td.af{color:var(--ink-2)}
+.mock .voet{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--lijn);background:var(--veld);font:14px/1.5 var(--cijfer);color:var(--ink-2)}
+@media(max-width:720px){.mock td{padding:12px 16px;white-space:normal}.mock .balk,.mock .voet{padding:12px 16px}}
+/* Onder 360px is de som van vier kolommen plus hun padding breder dan het
+   venster. Binnen een nagebouwde app-UI mag 12px: daar is het een plaatje
+   van software, geen leestekst. */
+@media(max-width:360px){
+  .mock td,.mock .balk,.mock .balk span,.mock .voet{font-size:12px}
+  .mock td{padding:10px 8px;word-break:break-word}
+  .mock .balk,.mock .voet{padding:10px 8px}
+}
+
+/* ====== het argument met de honderd ruitjes ====== */
+/* Eén kolom. Dit was een raster van 300px + rest, met links het
+   poppetjesraster erin. Dat raster is weg omdat het drieluik hetzelfde zei,
+   maar de tweede kolom bleef staan: de tekst stond geperst in 300px met de
+   halve breedte leeg. Een restant dat je alleen ziet als je kijkt. */
+.arg{border-radius:var(--r-kaart);box-shadow:var(--ring);padding:32px;margin-top:var(--voor-kop);max-width:62ch}
+@media(max-width:880px){.arg{grid-template-columns:1fr;gap:32px;padding:24px}}
+/* Kleiner. Op 500px vulde dit een heel scherm: honderd vakjes van 40px met
+   6px ertussen. Het is een argument, geen illustratie — bij Jortt is het
+   raster klein en dicht, en juist daardoor lees je het als "honderd". */
+.raster{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:260px}
+.raster i{display:block;aspect-ratio:1/1;background:var(--lijn);border-radius:1px}
+.raster i.een{background:var(--ink)}
+
+/* ====== vergelijking: tabel op breed, blokken op smal ====== */
+.vs{width:100%;border-collapse:collapse;margin-top:var(--voor-kop)}
+.vs th,.vs td{text-align:left;vertical-align:top;padding:24px 32px 24px 0}
+.vs thead th{font:var(--t4-w) var(--t4)/var(--t4-lh) var(--kop);padding-bottom:16px;border-bottom:2px solid var(--lijn-nadruk)}
+.vs thead th em{display:block;margin-top:8px;font:var(--t5-w) var(--t5)/var(--t5-lh) var(--tekst);color:var(--ink-2)}
+.vs thead th:first-child{width:18%}
+.vs thead th+th{width:41%}
+.vs tbody{border-bottom:1px solid var(--lijn)}
+.vs tbody:last-child{border-bottom:0}
+.vs td.waarover{font:var(--t4-w) var(--t4)/var(--t4-lh) var(--kop)}
+.vs q{quotes:"\201C" "\201D"}
+.vs .bij{display:block;margin-top:12px;color:var(--ink-2)}
+.vs tr.bronrij td{padding:0 0 24px;color:var(--ink-2)}
+@media(max-width:880px){
+  .vs,.vs tbody,.vs tr,.vs td{display:block;width:auto}
+  .vs thead{display:none}
+  .vs tbody{border-bottom:0;border-top:1px solid var(--lijn);padding-top:24px;margin-top:24px}
+  .vs tbody:first-of-type{border-top:0;margin-top:0}
+  .vs td{padding:0 0 16px}
+  .vs td.waarover{font-size:var(--t3);line-height:var(--t3-lh)}
+  .vs td.watzij:before,.vs td.hier:before{content:attr(data-l);display:block;color:var(--ink-2);margin-bottom:4px}
+  .vs tr.bronrij td{padding:0}
+}
+
+/* ====== het gesprek ====== */
+/* ============================================================================
+   DE SECTIES NA DE CALCULATOR — herbouwd 29 november.
+   Maatstaf: de hero en de calculator. Dus witte kaarten op blauw of op wit,
+   één kop per sectie, en per sectie één commercieel doel. Geen losse kaders
+   om tekst heen, geen gradients, geen versiering zonder functie.
+   ========================================================================== */
+
+/* ---- twee kolommen, overal hetzelfde ritme ---- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:var(--voor-kop)}
+.duo.breed-links{grid-template-columns:1.15fr .85fr}
+@media(max-width:900px){.duo,.duo.breed-links{grid-template-columns:1fr;gap:32px}}
+
+/* ---- de voordelenlijst met icoon ---- */
+.voord{display:grid;gap:26px;margin:0;padding:0;list-style:none}
+.voord li{display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start}
+.voord .ic{width:40px;height:40px;border-radius:8px;background:var(--merk-zacht);
+  display:grid;place-items:center;color:var(--merk)}
+.voord .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.voord h3{font:var(--t4-w) var(--t4)/1.3 var(--kop);letter-spacing:var(--t4-ls);margin:0 0 4px}
+.voord p{color:var(--ink-2);font-size:16.5px;line-height:1.5;margin:0}
+.diep .voord .ic{background:rgba(255,255,255,.14);color:#fff}
+.diep .voord p{color:var(--op-donker-2)}
+
+/* ---- ADVERTENTIEVOORBEELDEN — de Meta-advertentie nagebouwd ---- */
+/* ---- DASHBOARDSECTIE ----
+   ⚠️ Ik had hier klassen verzonnen (dashcijfers, mockkaart, pil, mockvoet)
+   die nergens gedefinieerd waren, waardoor de hele sectie als één doorlopende
+   tekstregel stond: "Budget€ 310€ 440 besteed". Nu echte opmaak, in dezelfde
+   vorm als app.html: een rij kerncijfers boven, daaronder de aanvraagkaart. */
+.dashmock{margin-bottom:0}
+.dashcijfers{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border:var(--rand);border-radius:var(--r);background:var(--papier);margin-bottom:16px}
+@media(max-width:860px){.dashcijfers{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.dashcijfers{grid-template-columns:1fr}}
+.dashcijfers > div{padding:14px 16px;border-right:var(--rand);display:flex;flex-direction:column;gap:3px}
+.dashcijfers > div:last-child{border-right:0}
+@media(max-width:860px){
+  .dashcijfers > div:nth-child(2n){border-right:0}
+  .dashcijfers > div:nth-child(-n+2){border-bottom:var(--rand)}
+}
+@media(max-width:460px){
+  .dashcijfers > div{border-right:0;border-bottom:var(--rand)}
+  .dashcijfers > div:last-child{border-bottom:0}
+}
+.dashcijfers .lb{font:400 12.5px/1.35 var(--tekst);color:var(--ink-2)}
+.dashcijfers b{font:700 25px/1.1 var(--kop);letter-spacing:-.015em;color:var(--ink)}
+.dashcijfers .d{font:400 12px/1.35 var(--tekst);color:var(--ink-2)}
+
+.mock .pil{display:inline-block;background:var(--ink);color:var(--op-donker);
+  border-radius:3px;padding:4px 9px;font:600 12px/1.2 var(--tekst)}
+.mockkaart{background:var(--papier);border:var(--rand);border-radius:var(--r);padding:16px}
+.mockkaart > b{font:700 17px/1.2 var(--kop);display:block}
+.mockkaart .num{font:400 13.5px/1.5 var(--cijfer);color:var(--ink-2);display:block;margin-bottom:12px}
+.mockkaart .av{margin-bottom:12px}
+.mockkaart .akkoord{background:#E9F7EF;border-radius:4px;padding:11px 13px;
+  font:400 13px/1.5 var(--tekst);color:#14532D}
+.mockvoet{display:flex;justify-content:space-between;gap:16px;padding:13px 24px;
+  border-top:var(--rand);font:400 13px/1.4 var(--tekst);color:var(--ink-2);background:var(--papier)}
+@media(max-width:560px){.mockvoet{flex-direction:column;gap:4px}}
+
+.adrij{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:var(--voor-kop)}
+@media(max-width:900px){.adrij{grid-template-columns:1fr;max-width:400px;margin-left:auto;margin-right:auto}}
+.ad{background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--schaduw-product);
+  display:flex;flex-direction:column}
+.ad .adkop{display:flex;align-items:center;gap:9px;padding:11px 12px 9px}
+.ad .avatar{width:34px;height:34px;border-radius:50%;background:var(--merk);color:#fff;
+  display:grid;place-items:center;font:700 14px/1 var(--kop);flex:0 0 auto}
+.ad .adnaam{font:600 14px/1.25 var(--tekst);color:#050505}
+.ad .adsub{font:400 12px/1.3 var(--tekst);color:#65676B}
+.ad .adtekst{padding:0 12px 10px;font:400 14.5px/1.42 var(--tekst);color:#050505}
+.ad .adbeeld{aspect-ratio:1/1;position:relative;display:grid;place-items:center;
+  background:var(--merk);overflow:hidden}
+.ad .adbeeld span{position:relative;z-index:1;color:#fff;font:700 clamp(17px,2.5vw,23px)/1.2 var(--kop);
+  text-align:center;padding:18px;letter-spacing:-.01em}
+.ad .adbeeld::after{content:"voorbeeld";position:absolute;top:8px;left:8px;z-index:2;
+  background:rgba(0,0,0,.55);color:#fff;font:600 10.5px/1 var(--tekst);
+  padding:4px 7px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase}
+.ad .advoet{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#F7F8FA;
+  border-top:1px solid #E4E6EB;margin-top:auto}
+.ad .advoet .url{font:400 11px/1.2 var(--tekst);color:#65676B;text-transform:uppercase;letter-spacing:.04em}
+.ad .advoet .kop{font:600 14px/1.3 var(--tekst);color:#050505}
+.ad .advoet .cta{margin-left:auto;background:#E4E6EB;color:#050505;border-radius:6px;
+  padding:8px 12px;font:600 13px/1 var(--tekst);white-space:nowrap;flex:0 0 auto}
+
+/* ---- VIER STAPPEN als raster ---- */
+.stapgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:var(--voor-kop)}
+@media(max-width:980px){.stapgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.stapgrid{grid-template-columns:1fr;gap:12px}}
+.stapkaart{background:var(--papier);border-radius:var(--r-kaart);padding:22px 20px 24px;
+  box-shadow:var(--ring);position:relative;display:flex;flex-direction:column}
+.stapkaart.wij{background:var(--merk);color:#fff;box-shadow:none}
+.stapkaart .nr{font:700 13px/1 var(--cijfer);letter-spacing:.08em;opacity:.55;margin-bottom:14px}
+.stapkaart .ic{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;
+  background:var(--merk-zacht);color:var(--merk);margin-bottom:14px}
+.stapkaart.wij .ic{background:rgba(255,255,255,.16);color:#fff}
+.stapkaart .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.stapkaart h3{font:var(--t4-w) var(--t4)/1.25 var(--kop);letter-spacing:var(--t4-ls);margin:0 0 6px}
+.stapkaart p{font-size:16px;line-height:1.45;color:var(--ink-2);margin:0}
+.stapkaart.wij p{color:rgba(255,255,255,.82)}
+.stapkaart .door{margin-top:16px;font:600 12px/1 var(--tekst);letter-spacing:.05em;
+  text-transform:uppercase;color:var(--merk)}
+.stapkaart.wij .door{color:rgba(255,255,255,.9)}
+
+/* ---- DRIEWEGVERGELIJKING ---- */
+.drieweg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:var(--voor-kop);
+  border:var(--rand);border-radius:var(--r-kaart);overflow:hidden;background:var(--papier)}
+@media(max-width:860px){.drieweg{grid-template-columns:1fr}}
+.drieweg .kolom{padding:24px 22px 26px;border-right:var(--rand)}
+.drieweg .kolom:last-child{border-right:0}
+@media(max-width:860px){.drieweg .kolom{border-right:0;border-bottom:var(--rand)}
+  .drieweg .kolom:last-child{border-bottom:0}}
+.drieweg .kolom.ons{background:var(--merk);color:#fff}
+.drieweg .kolom h3{font:var(--t4-w) var(--t4)/1.25 var(--kop);margin:0 0 4px}
+.drieweg .kolom .onder{font-size:14.5px;color:var(--ink-2);margin:0 0 18px}
+.drieweg .kolom.ons .onder{color:rgba(255,255,255,.78)}
+.drieweg ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.drieweg li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:16px;line-height:1.45}
+.drieweg li svg{width:18px;height:18px;margin-top:3px;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-3,#8C9196)}
+.drieweg .ons li svg{color:#fff}
+
+/* ---- PRIJSKERN ---- */
+.prijskern{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:var(--voor-kop);
+  border-radius:var(--r-kaart);overflow:hidden;box-shadow:var(--ring)}
+@media(max-width:800px){.prijskern{grid-template-columns:1fr}}
+.prijskern .links{padding:30px 28px;background:var(--papier)}
+.prijskern .rechts{padding:30px 28px;background:var(--merk);color:#fff}
+.prijskern .groot{font:700 clamp(34px,5vw,46px)/1 var(--kop);letter-spacing:-.02em;margin:0 0 6px}
+.prijskern .bij{font-size:16px;color:var(--ink-2);margin:0 0 20px}
+.prijskern .rechts .bij{color:rgba(255,255,255,.8)}
+/* ⚠️ HEET NIET .regels. Die klasse bestond al op deze pagina, met
+   padding:24px 0 en een border-top per item — bedoeld voor de lange
+   afsprakenlijst. Hergebruiken gaf hier 24px lucht en streepjes tussen elke
+   prijsregel. Een eigen naam is goedkoper dan drie overschrijvende regels. */
+.pkregels{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:16.5px}
+.pkregels li{display:grid;grid-template-columns:19px 1fr;gap:10px;line-height:1.4;
+  padding:0;border:0}
+.pkregels svg{width:17px;height:17px;margin-top:3px;fill:none;stroke:currentColor;
+  stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- SLOT ---- */
+.slot{text-align:center}
+.slot h2{margin-left:auto;margin-right:auto}
+/* De standaard --kopkolom van 24ch is afgestemd op de hero. De koppen van de
+   nieuwe secties hebben een handmatige <br> en braken daardoor nog een derde
+   keer. Alleen deze secties krijgen meer ruimte; hero en calculator blijven
+   ongemoeid. */
+#advertenties h2,#hetgesprek h2,#dashboard h2,#vergelijking h2,
+#kosten h2,#vragen h2,#aanmelden h2{max-width:34ch}
+.slot .na{margin-left:auto;margin-right:auto;max-width:48ch}
+.slot .knop{margin-top:26px;min-width:260px}
+
+/* ---- FAQ compacter ---- */
+.faq details{border-bottom:var(--rand);padding:0}
+.faq details:first-of-type{border-top:var(--rand)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font:var(--t4-w) 19px/1.35 var(--kop);
+  display:flex;align-items:center;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 24px/1 var(--kop);color:var(--merk);flex:0 0 auto}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding:0 0 18px;margin:0;color:var(--ink-2);font-size:16.5px;line-height:1.55;max-width:66ch}
+.faq details p + p{padding-top:0;margin-top:-6px}
+
+/* ====== HET GESPREK — en het moet er als WhatsApp uitzien ==================
+   Go, 29 november: "Dit gedeelte moet er bij het WhatsApp-gedeelte ook gewoon
+   echt uitzien als WhatsApp."
+
+   Het stond als twee grijze kaders met een rand: correct, neutraal, en het
+   zei niets. Juist hier moet de lezer in één blik herkennen WAAR dit gesprek
+   plaatsvindt, want dat is het hele product.
+
+   Wat het nu nabootst: het beige behang met ruitpatroon, een witte bubbel
+   links voor de assistent, een groene rechts voor de consument, puntjes aan
+   de bubbels, en de tijd rechtsonder in de bubbel. Het patroon is een
+   CSS-gradient, geen afbeelding — nul extra requests.
+
+   ⚠️ Kleuren bewust iets ingetogener dan de echte app: dit is een weergave
+   van een gesprek op onze pagina, geen poging om een screenshot van WhatsApp
+   na te maken. Het merk WhatsApp staat er niet op. */
+.gesprek{
+  border-radius:10px;padding:18px 14px 20px;max-width:720px;
+  background-color:#EFEAE2;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0,0,0,.028) 1.5px, transparent 1.6px),
+    radial-gradient(circle at 70% 75%, rgba(0,0,0,.028) 1.5px, transparent 1.6px);
+  background-size:38px 38px, 46px 46px;
+}
+.gesprek .wie{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;
+  padding:0 4px 14px;margin-bottom:4px;border-bottom:1px solid rgba(0,0,0,.08)}
+.gesprek .wie b{color:#111B21}
+.gesprek .wie span{font-family:var(--cijfer);color:#667781;font-size:13.5px}
+
+.bub{position:relative;max-width:82%;margin-top:10px;padding:7px 10px 20px 11px;
+  border:0;border-radius:8px;white-space:pre-line;
+  font-size:15.5px;line-height:1.42;color:#111B21;
+  box-shadow:0 1px .5px rgba(11,20,26,.13)}
+
+/* de assistent: wit, links, puntje linksboven */
+.bub.ons{background:#FFFFFF;margin-left:0;margin-right:auto;border-top-left-radius:0}
+.bub.ons::before{content:"";position:absolute;top:0;left:-8px;width:8px;height:13px;
+  background:#FFFFFF;clip-path:polygon(100% 0, 0 0, 100% 100%)}
+
+/* de consument: groen, rechts, puntje rechtsboven */
+.bub.klant{background:#D9FDD3;margin-left:auto;margin-right:0;border-top-right-radius:0}
+.bub.klant::before{content:"";position:absolute;top:0;right:-8px;width:8px;height:13px;
+  background:#D9FDD3;clip-path:polygon(0 0, 100% 0, 0 100%)}
+
+/* ===== lichte vlakken binnen een donkere sectie =====
+   .diep zet alle tekst op wit. Elk element dat daarbinnen een LICHTE
+   achtergrond heeft, moet zijn tekstkleur dus zelf terugzetten — anders
+   staat er wit op wit en is het leeg.
+   Dit is vandaag drie keer misgegaan: in de aanmeldkaart, bij de kaartkop,
+   en hier bij de chatbubbels. Het is geen toeval maar een patroon: wie een
+   licht vlak in een donkere sectie zet, moet ALTIJD de kleur meeleveren. */
+/* ===== DE SYSTEMISCHE OPLOSSING =====
+   Binnen een donkere sectie betekenen "inkt" en "tweede inkt" iets anders.
+   In plaats van per element een kleur te repareren — wat vandaag drie keer
+   misging — draaien we de VARIABELEN om. Elke regel die var(--ink) of
+   var(--ink-2) gebruikt, klopt daarmee vanzelf op donker.
+   En de lichte eilanden binnen dat donkere vlak (chatbubbels, het nagebouwde
+   dashboard, de aanmeldkaart) zetten ze gewoon weer terug. */
+.diep{--ink:#FFFFFF;--ink-2:#C3D4FB}
+.diep .bub,.diep .mock,.diep .herokaart,.diep .kaart,.diep .blok{--ink:#191818;--ink-2:#5A6473;color:var(--ink)}
+/* .blok hoorde hier vanaf het begin bij: het is een WIT vlak in de donkere
+   hero. Zonder deze regel werd de kop wit op wit en verdween hij — twee lege
+   blokken waar "Je eigen leads, in 10 minuten klaargezet!" hoort te staan. */
+.diep .gesprek{border-color:rgba(255,255,255,.22)}
+.diep .bub .tijd,.diep .bub time{color:var(--ink-2)}
+.bub time{position:absolute;right:10px;bottom:5px;
+  font:400 11.5px/1 var(--tekst);color:#667781;letter-spacing:.2px}
+@media(max-width:720px){.bub{max-width:100%}}
+
+.velden{display:grid;grid-template-columns:auto 1fr;gap:12px 32px;border:var(--rand);border-radius:var(--r);padding:24px;font-family:var(--cijfer);max-width:720px}
+.velden dt{color:var(--ink-2)}
+.velden dd{word-break:break-word}
+@media(max-width:720px){.velden{grid-template-columns:1fr;gap:0}.velden dt{margin-top:12px}.velden dt:first-child{margin-top:0}}
+
+/* ====== de vier stappen, met de breuk ====== */
+.stappen{list-style:none;counter-reset:s;margin-top:var(--voor-kop)}
+.stappen li{position:relative;padding-left:56px}
+.stappen li.stap{counter-increment:s;margin-top:32px}
+.stappen li.stap:first-child{margin-top:0}
+.stappen li.stap:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 18px/1 var(--cijfer)}
+.stappen li.stap p{margin-top:4px;color:var(--ink-2)}
+.stappen li.breuk{margin-top:24px;min-height:32px}
+.stappen li.breuk:before{content:"";position:absolute;left:13px;top:0;height:32px;border-left:3px dashed var(--lijn-breuk)}
+
+/* ====== lijsten met een hairline, nul vinkjes ====== */
+.lijst{list-style:none;margin-top:var(--voor-kop)}
+.lijst li{padding:24px 0;border-top:1px solid var(--lijn)}
+.lijst li:first-child{border-top:0;padding-top:0}
+.lijst li p{color:var(--ink-2);margin-top:4px}
+.lijst li p+p{margin-top:12px}
+.regels{list-style:none;margin-top:var(--voor-kop)}
+.regels li{display:grid;grid-template-columns:48px 1fr;gap:0 24px;padding:24px 0;border-top:1px solid var(--lijn)}
+.regels li:first-child{border-top:0;padding-top:0}
+.regels .nr{font-family:var(--cijfer);color:var(--ink-2)}
+.regels b{display:block}
+.regels p{margin-top:4px;color:var(--ink-2)}
+.regels p+p{margin-top:12px}
+@media(max-width:720px){.regels li{grid-template-columns:40px 1fr;gap:0 16px}}
+
+/* ====== tabellen met data ====== */
+.tbl{width:100%;border-collapse:collapse;max-width:var(--tekstkolom);margin-top:var(--na-kop)}
+.tbl th{text-align:left;font:var(--t4-w) var(--t4)/var(--t4-lh) var(--kop);padding:0 24px 12px 0;border-bottom:1px solid var(--lijn)}
+.tbl td{padding:14px 24px 14px 0;border-bottom:1px solid var(--lijn);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-family:var(--cijfer);white-space:nowrap}
+.tbl th.n{text-align:right}
+.tbl td.n{text-align:right;padding-right:0}
+/* nowrap op een bedrag is prettig tot het venster smaller is dan de tabel */
+@media(max-width:360px){
+  .tbl th,.tbl td{padding-right:8px;overflow-wrap:anywhere}
+  .tbl td.n,.tbl th.n{white-space:normal}
+}
+
+/* ====== vragen ====== */
+.faq{margin-top:var(--voor-kop)}
+.faq details{border-top:1px solid var(--lijn);padding:24px 0}
+.faq details:first-child{border-top:0;padding-top:0}
+.faq summary{display:flex;justify-content:space-between;gap:24px;max-width:62ch;font:var(--t3-w) var(--t3)/var(--t3-lh) var(--kop);letter-spacing:var(--t3-ls);cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:400 var(--t3)/var(--t3-lh) var(--cijfer);color:var(--ink-2)}
+.faq details[open] summary:after{content:"\2013"}
+.faq details p{margin-top:var(--na-kop)}
+.faq details p+p{margin-top:var(--tussen-alinea)}
+
+/* ====== aanmelden ====== */
+#aanmelden{scroll-margin-top:24px}
+.aanmeld{background:var(--papier);color:var(--ink);border-radius:var(--r-kaart);padding:40px;max-width:640px;margin-top:var(--voor-kop)}
+.aanmeld h3,.aanmeld p{color:var(--ink)}
+.aanmeld a{color:var(--ink)}
+@media(max-width:720px){.aanmeld{padding:24px}}
+.veldje{margin-top:24px}
+/* Het akkoordvinkje. Jortt zet het direct onder het veld en boven de knop,
+   niet in de voet: wie aanvinkt moet weten waarvoor, op het moment zelf. */
+/* ====== DE AANMELDKAART IN DE HERO ======
+   Een wit vlak op het donkere volvlak. Alles erbinnen moet terug naar de
+   donkere tekstkleur: de hero zet color op --op-donker, en zonder deze reset
+   zijn de labels wit op wit. Dat is onzichtbaar, niet lelijk — dus het is het
+   soort fout waar je een uur naar kijkt zonder hem te zien. */
+.herokaart{background:var(--papier);color:var(--ink);border-radius:var(--r-kaart);
+  padding:28px;margin-top:var(--voor-kop);max-width:460px}
+/* Op een smal-maar-geen-telefoon scherm (500–860px) stond de kaart van 460px
+   vrijwel rand aan rand. Dat leest als een volle balk in plaats van een kaart
+   die op het gekleurde vlak ligt. */
+@media(min-width:500px) and (max-width:860px){
+  .herokaart{max-width:420px;margin-left:auto;margin-right:auto}
+}
+/* GEEN sterretje meer. Het zette alles binnen de kaart op petrol — ook de
+   knop, en specifieker dan .knop zelf. Daardoor bleef de knoptekst zwart hoe
+   vaak --op-actie ook op wit werd gezet. Nu alleen wat het echt nodig heeft. */
+.herokaart h2,.herokaart h3,.herokaart p,.herokaart span,.herokaart b,.herokaart a{color:var(--ink)}
+.herokaart .knop{color:var(--op-actie)}
+/* De kop van de kaart is een h2, en .diep h2 zet die op wit. Dat is
+   specifieker dan .herokaart *, dus zonder deze regel staat er een witte kop
+   op een wit vlak: onzichtbaar, niet lelijk. Gemeten op 27-11: de computed
+   color was rgb(255,255,255) op rgb(255,255,255). */
+.herokaart .kaartkop{font:var(--t3-w) var(--t3)/1.25 var(--kop);color:var(--ink);margin-bottom:18px}
+.herokaart label{color:var(--ink-2)}
+.herokaart .onderknop{color:var(--ink-2);margin-top:14px}
+.herokaart .knop{margin-top:20px}
+/* ⚠️ DEZE REGEL ZETTE max-width:none TOT 700px en stond NA de 420px-regel
+   hierboven, dus hij won. Gevolg: op 525px liep de kaart van rand tot rand —
+   dat leest als een balk, niet als een kaart die op het gekleurde vlak ligt.
+   Volledige breedte is alleen op een echte telefoon gewenst, dus de grens
+   ligt nu op 500 en niet op 700. */
+@media(max-width:499px){.herokaart{padding:20px;max-width:none;margin-top:32px}}
+@media(min-width:500px) and (max-width:700px){.herokaart{padding:24px;margin-top:32px}}
+
+/* De regel boven de knop die zegt dat aanmelden als mail gaat zolang er geen
+   verzendlijn staat. Aangekondigd vóór de klik, niet erna. */
+/* Compacter. Dit is een mededeling van een regel, geen blok. Hij stond op de
+   volle tekstgrootte met een rand van 3px en 12px lucht, en dat gaf hem meer
+   gewicht dan de knop eronder. */
+.route{margin-top:12px;padding:0 0 0 11px;border-left:2px solid var(--lijn-nadruk);
+  background:0;font:400 14px/1.45 var(--tekst);color:var(--ink-2)}
+.route b{color:var(--ink)}
+/* ===== foutmeldingen =====
+   Stonden er niet. De velden kregen alleen een rode rand, en dat zegt niet
+   WAT er mis is. Een rode rand zonder tekst is geen foutmelding. */
+.fout{display:none;margin-top:7px;font:500 14px/1.45 var(--tekst);color:var(--fout)}
+.fout.aan{display:block}
+.vink.mis .fout,.vink.mis span{color:var(--fout)}
+.vink{display:flex;gap:12px;align-items:flex-start;margin-top:20px;font:var(--t5-w) var(--t5)/1.5 var(--tekst);color:var(--ink-2);font-weight:400}
+.vink input{width:20px;height:20px;flex:0 0 20px;margin-top:2px;accent-color:var(--actie)}
+.vink a{color:inherit}
+.vink.mis{color:var(--fout)}
+label{display:block;font-weight:500;margin-bottom:8px}
+input,textarea{width:100%;font:var(--t5-w) var(--t5)/1.5 var(--tekst);color:var(--ink);background:var(--papier);border:var(--rand-veld);border-radius:var(--r);padding:12px 14px}
+textarea{min-height:96px;resize:vertical;font-family:var(--cijfer)}
+input.mis,textarea.mis{border-color:var(--fout)}
+.fout{display:none;color:var(--fout);margin-top:8px}
+.fout.aan{display:block}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:600px){.twee{grid-template-columns:1fr;gap:0}}
+.melding{border-left:2px solid var(--ink);padding-left:24px}
+.melding.erg{border-left-color:var(--fout)}
+#mislukt,#permail,#dank{display:none}
+
+/* ====== identiteit en voet ====== */
+.ident{line-height:1.8;max-width:46ch}
+footer{border-top:1px solid var(--lijn);padding:48px 0 64px;color:var(--ink-2)}
+footer b{color:var(--ink)}
+footer a{color:var(--ink-2)}
+footer .kolommen{display:grid;grid-template-columns:1.5fr 1fr;gap:48px}
+@media(max-width:720px){footer .kolommen{grid-template-columns:1fr;gap:32px}}
+
+/* ====== configwaarschuwing, alleen lokaal zichtbaar ====== */
+#cfgwarn{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99;background:var(--fout);color:#fff;font:var(--t5-w) var(--t5)/1.5 var(--tekst);padding:16px 24px}
+#cfgwarn code{font-family:var(--cijfer)}
+</style>
+<style>
+  body{background:var(--papier)}
+  .terugbalk{border-bottom:var(--rand);padding:16px 0}
+  .terugbalk .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .terugbalk a{font:600 15px/1 var(--tekst);color:var(--merk);text-decoration:none}
+  .losinhoud{padding:40px 0 72px}
+  .losinhoud h2{max-width:30ch}
+</style>
+</head>
+<body>
+<header class="terugbalk"><div class="wrap">
+  <a href="site.html">&larr; Terug naar JouwLeads</a>
+  <span class="bedrijf"><span data-cfg="MERK">JouwLeads</span></span>
+</div></header>
+
+<main class="losinhoud">
+  <div class="wrap">
+    <h2>Negen afspraken. <span class="acc">Dit is wat je koopt.</span></h2>
+    <details class="naslag" open>
+      <summary>Lees de negen afspraken</summary>
+      <div class="naslaginhoud">
+    <p class="na">Geen voorwaardenpagina in kleine letters: deze negen regels z&iacute;jn de afspraak.</p>
+    <p class="al">Ze staan ook in de bevestiging die je per mail krijgt. Wij wijzigen ze niet zonder je een mail te sturen.</p>
+
+    <ol class="regels">
+      <li><span class="nr">01</span><div><b>Je betaalt vooruit, en nooit automatisch.</b><p>Geen abonnement, geen incasso, geen opzegtermijn. Wij hebben geen mandaat om je af te schrijven.</p></div></li>
+      <li><span class="nr">02</span><div><b>Je eerste &euro;250 is advertentiebudget.</b><p>Daar volgt geen tweede factuur op tenzij je er zelf om vraagt.</p></div></li>
+      <li><span class="nr">03</span><div><b>Over je eerste &euro;250 betaal je 0% vergoeding.</b><p>Wat een gel&eacute;verde aanvraag je kost, zie je per campagne, op datum.</p></div></li>
+      <li><span class="nr">04</span><div><b>Een storting is minimaal &euro;250 exclusief btw.</b><p>Een ondergrens per keer, geen maandverplichting. Stort je drie maanden niets, dan gebeurt er drie maanden niets.</p></div></li>
+      <li><span class="nr">05</span><div><b>Een aanvraag gaat naar &eacute;&eacute;n bedrijf.</b><p>Nooit gedeeld, nooit doorverkocht. Hoe aanvragen verdeeld worden als er meer bedrijven in een gebied werken, hangt af van je campagne &mdash; dat staat bij <a href="site.html#kosten">Wat het kost</a>.</p></div></li>
+      <li><span class="nr">06</span><div><b>Wat wordt afgewezen, zie je terug met de reden erbij.</b><p>Het gesprek kost je niets; de advertentieklik erv&oacute;&oacute;r komt uit je advertentiebudget. Beide staan in hetzelfde overzicht.</p></div></li>
+      <li><span class="nr">07</span><div><b>Elke euro staat op datum in je grootboek.</b><p>Wat je stort en wat er aan advertenties uitgaat, per regel.</p><p>Regels worden nooit overschreven en je kunt het exporteren.<!-- ❌ HIER STOND EEN LINK NAAR app.html. Die mag niet op een publieke
+     pagina: het platform heeft geen login en staat daarom in VERBODEN in
+     (C) publiceer.mjs. De poort die alle verwijzingen controleert ving dit
+     meteen bij de eerste droogloop. De zin zelf blijft; alleen de link weg. --></p></div></li>
+      <li><span class="nr">08</span><div><b>Opzeggen is: niet bijstorten.</b><p>Wil je ook je account en je gegevens weg, dan mail je dat en verwijderen wij ze.</p><p>Je gesprekken kun je eerst downloaden.</p></div></li>
+      <!-- Afspraak 09 is nieuw, 27 november. De tien seconden stonden op drie
+           plekken als plat feit zonder bron. De WhatsApp-templates zijn nog
+           niet ingestuurd ((C) STAND.md), dus dit is geen meting. Het is wat
+           wij afspreken, en daarom staat het hier en niet als cijfer met een
+           bronregel. -->
+      <li><span class="nr">09</span><div><b>Het eerste bericht gaat meteen de deur uit.</b><p>Zodra je klant het formulier verstuurt, appt je assistent hem.</p><p>Hoe lang dat precies duurde, staat per aanvraag in je overzicht.</p><!-- ❌ HIER STOND "binnen 10 seconden", twee keer, als AFSPRAAK. Dat is de enige plek waar een snelheidsbelofte bindend werd, terwijl de keten die hem moet waarmaken niet draait: geen goedgekeurde WhatsApp-template, geen n8n-koppeling, geen meting. Overal elders is die belofte al geschrapt; hier was hij blijven staan omdat deze sectie ongewijzigd is meeverhuisd van site.html. Er staat nu wat we wél kunnen waarmaken: het bericht gaat meteen weg, en de werkelijke tijd is per aanvraag zichtbaar. Zodra er gemeten is, mag er een getal terug. --></div></li>
+    </ol>
+
+  </div>
+</div>
+    </details>
+  
+
+<!-- ============ PRIVACY EN IDENTITEIT ============ -->
+</main>
+
+<footer><div class="wrap">
+  <p><a href="site.html">Terug naar JouwLeads</a> &middot;
+     <a href="voorwaarden.html">Voorwaarden</a> &middot;
+     <a href="privacy.html">Privacy en gegevens</a></p>
+</div></footer>
+<script src="afspraken.js"></script>
+<script>
+/* ⚠️ ÉÉN BRON VOOR WAT WIJ BELOVEN. De data-cfg-markeringen op deze pagina
+   waren tot 1 december decoratief: niets vulde ze in, en daardoor stond hier
+   "24 maanden" terwijl de consumentenlander "12 maanden" beloofde. Zie
+   afspraken.js en §17 van de opdracht. */
+try{ if(typeof AFSPRAKEN !== "undefined") AFSPRAKEN.vulIn(document); }catch(e){}
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Je betaling — JouwLeads</title>
+<!--
+================================================================================
+  betaald.html — DE TERUGKEERPAGINA NA EEN BETALING
+
+  ⚠️ DEZE PAGINA BOEKT NIETS. Dat is een harde eis uit de opdracht en het is
+  ook gewoon juist: een klant die zijn browser sluit op het moment dat hij
+  terugkomt, mag geen betaling missen. De waarheid komt van de WEBHOOK, die
+  server-side draait en doorgaat ook als niemand kijkt.
+
+  Wat deze pagina wél doet: kijken. Hij vraagt elke twee seconden aan de
+  database hoe de order ervoor staat, en toont dat. Niets meer.
+
+  ⚠️ DRIE TOESTANDEN DIE ALLEMAAL MOETEN KLOPPEN, en de middelste is degene die
+     normaal vergeten wordt:
+       betaald      de webhook is klaar → bevestiging en door naar het dashboard
+       nog bezig    iDEAL is af maar de webhook nog niet binnen. Dit duurt soms
+                    een paar seconden en is NORMAAL. Hier geen fout tonen.
+       mislukt      geannuleerd, verlopen of afgewezen → zeg wat er gebeurde en
+                    bied aan het opnieuw te proberen. Geen doodlopend scherm.
+
+  ⚠️ EN EEN HARDE TIJDSGRENS. Blijft het na 90 seconden "nog bezig", dan zeggen
+     we dat eerlijk in plaats van eeuwig te blijven draaien. Een spinner die
+     nooit stopt is hoe een fout een leugen wordt.
+================================================================================
+-->
+<style>
+:root{--ink:#191818;--ink-2:#5A6473;--ink-3:#8C9196;--papier:#FFFFFF;
+ --rand:1px solid #E6E8EC;--groen:#0F7B3E;--rood:#B42318;--blauw:#205FF4;
+ --tekst:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F7F8FA;color:var(--ink);font:16px/1.6 var(--tekst);
+ -webkit-font-smoothing:antialiased;display:grid;place-items:center;min-height:100vh;padding:24px}
+.kaart{background:var(--papier);border:var(--rand);border-radius:16px;
+ padding:34px 32px 30px;max-width:520px;width:100%;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.merk{font:700 15px/1 var(--tekst);letter-spacing:-.2px;color:var(--ink)}
+.merk span{color:var(--blauw)}
+h1{font-size:25px;line-height:1.25;letter-spacing:-.5px;margin:18px 0 10px;font-weight:700}
+p{color:var(--ink-2);margin:10px 0}
+.rij{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #EEF0F3}
+.rij:last-child{border:0}
+.rij span{color:var(--ink-2);font-size:14.5px}
+.rij b{font-variant-numeric:tabular-nums;font-weight:600;font-size:14.5px}
+.vak{border:var(--rand);border-radius:11px;padding:4px 16px;margin:20px 0 6px}
+.knop{display:block;width:100%;text-align:center;text-decoration:none;
+ background:var(--blauw);color:#fff;font:600 15px var(--tekst);
+ padding:14px;border-radius:10px;border:0;cursor:pointer;margin-top:18px}
+.knop.stil{background:#fff;color:var(--ink);border:var(--rand)}
+.stip{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.bezig .stip{background:var(--blauw);animation:pols 1.1s infinite}
+.klaar .stip{background:var(--groen)}
+.stuk  .stip{background:var(--rood)}
+@keyframes pols{0%,100%{opacity:1}50%{opacity:.28}}
+.klein{color:var(--ink-3);font-size:13px;margin-top:14px}
+</style></head><body>
+
+<div class="kaart" id="kaart">
+  <div class="merk">jouw<span>leads</span></div>
+  <h1 id="kop"><span class="stip"></span>We controleren je betaling</h1>
+  <p id="sub">Dit duurt meestal een paar seconden. Je hoeft dit scherm niet open te houden —
+     we verwerken je betaling ook als je wegklikt.</p>
+  <div class="vak" id="vak" hidden>
+    <div class="rij"><span>Ordernummer</span><b id="nr">—</b></div>
+    <div class="rij"><span>Bedrag</span><b id="bedrag">—</b></div>
+    <div class="rij"><span>Status</span><b id="status">—</b></div>
+  </div>
+  <a class="knop" id="door" href="/app.html">Naar je dashboard</a>
+  <p class="klein" id="klein"></p>
+</div>
+
+<script>
+/* ---- configuratie, gelijk aan app.html -------------------------------- */
+var SUPABASE_URL  = "https://isrjbjjfmsjjgdxpfdgw.supabase.co";
+var SUPABASE_ANON = "sb_publishable_ddR8cDeEq7cHxqlWZkz-cA_7niguuMX";
+var SLEUTEL = "jl_sessie_v1";          /* ⚠️ dezelfde sleutel als app.html */
+
+var $ = function(i){ return document.getElementById(i) };
+var order = new URLSearchParams(location.search).get("order") || "";
+var kaart = $("kaart"), begin = Date.now(), GRENS = 90000, tik = null;
+
+function eur(c){ return "€ " + (c/100).toFixed(2).replace(".", ","); }
+
+function toon(soort, kop, sub){
+  kaart.className = "kaart " + soort;
+  $("kop").innerHTML = '<span class="stip"></span>' + kop;
+  $("sub").textContent = sub;
+}
+
+/* ⚠️ DE SESSIE KAN WEG ZIJN. Iemand betaalt op zijn telefoon en komt terug in
+   een andere browser, of de sessie is verlopen tijdens het betalen. Dan kunnen
+   we de order niet opvragen — en dat is GEEN fout in de betaling. Zeg dat dus
+   ook niet. */
+function token(){
+  try{ var s = JSON.parse(localStorage.getItem(SLEUTEL) || "null");
+       return s && s.access_token ? s.access_token : ""; }catch(e){ return "" }
+}
+
+function kijk(){
+  var t = token();
+  if(!t){
+    toon("", "Je betaling is in behandeling",
+      "Log opnieuw in om de stand te zien. Je betaling loopt gewoon door — " +
+      "die verwerken we aan onze kant, los van dit scherm.");
+    $("door").textContent = "Inloggen";
+    return stop();
+  }
+  fetch(SUPABASE_URL + "/rest/v1/mijn_orders?id=eq." + encodeURIComponent(order) +
+        "&select=nummer,status,totaal_cent",
+        { headers: { apikey: SUPABASE_ANON, Authorization: "Bearer " + t } })
+  .then(function(r){ return r.ok ? r.json() : [] })
+  .then(function(rijen){
+    var o = rijen && rijen[0];
+    if(!o) return;                       /* nog niet zichtbaar; blijven kijken */
+
+    $("vak").hidden = false;
+    $("nr").textContent = o.nummer;
+    $("bedrag").textContent = eur(o.totaal_cent);
+    $("status").textContent = o.status;
+
+    if(o.status === "betaald"){
+      toon("klaar", "Betaling ontvangen",
+        "Je advertentiebudget staat klaar. We zetten je campagne live zodra je " +
+        "pagina en je dagbudget allebei staan.");
+      $("door").textContent = "Naar je dashboard";
+      return stop();
+    }
+    if(o.status === "mislukt" || o.status === "geannuleerd" || o.status === "verlopen"){
+      /* ⚠️ GEEN DOODLOPEND SCHERM. Zeg wat er gebeurde en geef een weg terug. */
+      var waarom = o.status === "geannuleerd" ? "Je hebt de betaling afgebroken."
+                 : o.status === "verlopen"    ? "De betaling is verlopen."
+                 : "De bank heeft de betaling niet afgerond.";
+      toon("stuk", "De betaling is niet gelukt",
+        waarom + " Er is niets afgeschreven en er is niets geboekt. " +
+        "Je kunt het opnieuw proberen vanuit je dashboard.");
+      $("door").textContent = "Opnieuw proberen";
+      return stop();
+    }
+    /* status is nog 'openstaand' — dat is normaal, de webhook is onderweg */
+  })
+  .catch(function(){ /* netwerkhapering: gewoon blijven kijken */ });
+
+  if(Date.now() - begin > GRENS){
+    /* ⚠️ Niet eeuwig draaien. Na anderhalve minuut is er iets anders aan de
+       hand dan traagheid, en dan hoort hier te staan wat hij kan doen. */
+    toon("", "Dit duurt langer dan normaal",
+      "Je betaling is bij ons binnengekomen, maar de bevestiging laat op zich " +
+      "wachten. Kijk over een paar minuten op je dashboard — er gaat niets " +
+      "verloren. Blijft het staan, mail ons op hallo@jouwleads.nl.");
+    stop();
+  }
+}
+
+function stop(){ if(tik){ clearInterval(tik); tik = null } }
+
+if(!/^[0-9a-f-]{36}$/i.test(order)){
+  toon("", "We kunnen deze betaling niet terugvinden",
+    "Er staat geen geldig ordernummer in de link. Kijk op je dashboard — " +
+    "een betaling die is gelukt, staat daar.");
+} else {
+  kijk();
+  tik = setInterval(kijk, 2000);
+}
+</script>
+</body></html>
